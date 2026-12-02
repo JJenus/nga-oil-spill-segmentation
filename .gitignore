@@ -1,0 +1,9 @@
+cache/
+runs/
+*.npy
+*.pt
+*.tif
+manifest.csv
+nga_folds.csv
+.venv/
+__pycache__/
