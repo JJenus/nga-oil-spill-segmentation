@@ -8,7 +8,7 @@ Sentinel-1 oil spill segmentation for Nigerian coastal waters and the Niger Delt
 | Part | State |
 |---|---|
 | Spatial folds (`make_folds.py`) | Run on the real manifest; leak check passes |
-| Cache prep (`prep_cache.py`) | Tested on synthetic tiles shaped like the real ones; **not yet run on the real data** |
+| Cache prep (`prep_cache.py`) | Run on the real data: 1058 tiles cached (1.4 GB), 1 dropped for missing data (`2983_2016_11_18`), 4 with some invalid pixels |
 | Training, fusion, report (`nga_train.py`) | Tested end to end on synthetic data, on CPU, with random-init weights. Metrics were checked against a brute-force recomputation. **Not yet run on a GPU, with real pretrained weights, or on the real data** |
 | Marine pre-training (stage 1) | Not written yet (see [Roadmap](#roadmap)) |
 
@@ -21,7 +21,7 @@ Sentinel-1 oil spill segmentation for Nigerian coastal waters and the Niger Delt
 - Extent: 2.7-9.0 E, 3.5-6.3 N, i.e. the Nigerian coast and offshore, not Bayelsa alone (roughly 116 pairs fall in a rough Bayelsa box).
 - Known problems: tiles `2983_2016_11_18` and `3022_2016_11_18` have large missing areas, `1939_2016_12_12` has a few thousand
   missing pixels, `3458_2015_11_17` is 515 x 514. 22 tiles have more than 50% of pixels labelled oil, 46 have less than 0.1%.
-  Check these visually (the quick-look sheets) before trusting the labels.
+  See [Label review](#label-review).
 
 The imagery is not in this repo. `nga_folds.csv` / `manifest.csv` are also left out (see `.gitignore`); regenerate them as below.
 
@@ -39,6 +39,23 @@ a scene. So:
 - Extra experiments: `bay` (test on the Bayelsa box), `time` (train up to Oct 2016, test Dec 2016; tests time shift only,
   because many test locations also appear in training).
 - Same-date tiles from different places can still land in different folds, which is a mild residual leak.
+
+## Label review
+
+From the three quick-look sheets (`ql_high_oil`, `ql_tiny_oil`, `ql_random`; VV with the mask outline in red):
+
+- **Alignment is good.** Outlines follow the dark features, and ordinary tiles show clear slicks (e.g. `1732_2016_11_25`, `1044_2016_02_11`, `1734_2016_10_08`, `1041_2016_12_19`).
+- **Large-oil tiles look like "all dark water", not slicks.** In the highest-oil tiles (`2719`, `2317`, `1827`, `1140`, `2686`, `2718`, ...) the outline mostly traces
+  the land/water boundary, and the whole dark water body is labelled oil. This pattern fits a dark-area threshold on calm water, creeks or river mouths. SAR alone cannot prove it
+  either way, so check these against NOSDRA / operator reports.
+- **Missing labels exist.** `1836_2016_11_13` shows clear dark slick-like features but is labelled 0.00%. Dark features also remain unlabelled in `1996_2016_08_09`.
+- **The ~46 tiles under 0.1% oil are effectively oil-free.** The red specks sit on tile edges, i.e. slivers of a spill that mostly lies in the neighbouring tile. They are a possible
+  source of negatives, but they can also hide unlabelled slicks (see 1836), so do not treat them as clean negatives without review.
+
+Why it matters: pooled pixel scores are dominated by the large-oil tiles. Tiles above 30% oil are 6% of the data (63 tiles) but hold 36.5% of all oil pixels (25-45% depending on fold); tiles
+above 50% are 2% of the tiles and hold 17.6%. A model that learns "dark water = oil" would score well on pooled IoU without detecting slicks. So every fused result also reports
+**IoU/tile** (mean of per-tile IoU) and **IoU<=30%** (pooled, large-oil test tiles removed). Quote those next to the pooled IoU. To test the effect on training, run the ablation
+with `--max_train_oil 0.5 --tag _cap50`, which drops training tiles above 50% oil but leaves validation and test untouched.
 
 ## Repository layout
 
@@ -121,6 +138,8 @@ Finished runs are skipped, so if the session is killed, run the same command aga
 !python .../nga_train.py all --data ... --out ... --input vvvh
 # no ImageNet weights (tests the value of pretraining); --tag keeps the runs apart
 !python .../nga_train.py all --data ... --out ... --pretrained 0 --tag _scratch
+# drop mostly-oil training tiles (see Label review)
+!python .../nga_train.py all --data ... --out ... --max_train_oil 0.5 --tag _cap50
 # regional hold-out and time shift
 !python .../nga_train.py all --data ... --out ... --exps bay,time
 # summary of any set
@@ -151,6 +170,8 @@ Outputs per run in `runs/<exp>_<model>_<input><tag>/`: `best.pt`, `log.csv`, `va
 ## Reading the results
 
 - Compare each model alone, the plain average, and `weighted` / `weighted+post` in the report. Report the mean and SD across the five folds, not one fold.
+- Columns: `iou`, `f1` (= Dice), `precision`, `recall` are pooled over pixels. `iou_img` is the mean of per-tile IoU. `iou_le30` is pooled IoU on test tiles with at most 30% oil.
+  If `iou` is much higher than `iou_img` / `iou_le30`, the model is mostly scoring on the large dark-water tiles.
 - A drop on `bay` or `time` relative to the CV folds is a finding about generalisation, not an error.
 - Because every training tile contains oil, false positives on oil-free water are **not measured** by this data. Do not claim
   look-alike rejection from these numbers. Either add oil-free tiles (below) or use marine look-alike images as a proxy.

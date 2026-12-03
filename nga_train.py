@@ -182,6 +182,7 @@ def train(a):
     imgs, msks, meta, stats = load_data(a.data)
     sp = split_idx(meta, a.exp)
     tr, va, te = sp["train"], sp["val"], sp["test"]
+    tr = tr[meta.oil_frac.values[tr] <= a.max_train_oil]        # optional: drop tiles that are mostly "oil"
     print(f"{run.name}: train {len(tr)}  val {len(va)}  test {len(te)}  device {dev}", flush=True)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
 
@@ -285,10 +286,17 @@ def fuse(a):
     idx = {s: np.load(runs[models[0]] / f"{s}_idx.npy") for s in ("val", "test")}
     G = {s: np.asarray(msks[idx[s]]) for s in idx}
     res = {}
+    small = meta.oil_frac.values[idx["test"]] <= 0.30     # tiles with >30% oil dominate pooled pixel scores
+
+    def extras(tp, fp, fn):
+        """iou_img: mean of per-tile IoU. iou_le30: pooled IoU without the large-oil tiles."""
+        return dict(iou_img=float(np.mean(tp / (tp + fp + fn + 1e-9))),
+                    iou_le30=scores(tp[small], fp[small], fn[small])["iou"] if small.any() else float("nan"))
 
     def evaluate(name, qv, qt):
         t, _ = best_t(*hist(qv, G["val"]))
-        res[name] = dict(thr=t / 255, **scores(*confusion(qt, G["test"], t)))
+        c = confusion(qt, G["test"], t)
+        res[name] = dict(thr=t / 255, **scores(*c), **extras(*c))
 
     for m in models:
         evaluate(m, P[m]["val"], P[m]["test"])
@@ -307,7 +315,7 @@ def fuse(a):
     cands = [(o, ma) for o in (0, 1) for ma in (0, 50, 150, 400)]
     o, ma = max(cands, key=lambda c: scores(*conf_post(qv, G["val"], t, *c))["iou"])
     tp, fp, fn = conf_post(qt, G["test"], t, o, ma)
-    res["weighted+post"] = dict(thr=t / 255, opening=o, min_area=ma, **scores(tp, fp, fn))
+    res["weighted+post"] = dict(thr=t / 255, opening=o, min_area=ma, **scores(tp, fp, fn), **extras(tp, fp, fn))
 
     blk = meta.block.values[idx["test"]]                  # cluster bootstrap over spatial blocks
     ub, rng = np.unique(blk), np.random.default_rng(0)
@@ -318,9 +326,11 @@ def fuse(a):
 
     (out / f"fuse_{a.exp}_{a.input}{a.tag}.json").write_text(json.dumps(res, indent=1))
     print(f"\n{a.exp} {a.input}{a.tag}  (thresholds/weights chosen on the validation fold, scores on the test fold)")
-    print(f"{'method':<15}{'IoU':>8}{'F1/Dice':>9}{'Prec':>8}{'Recall':>8}")
+    print(f"{'method':<15}{'IoU':>8}{'F1/Dice':>9}{'Prec':>8}{'Recall':>8}{'IoU/tile':>10}{'IoU<=30%':>10}")
     for k, v in res.items():
-        print(f"{k:<15}{v['iou']:>8.4f}{v['f1']:>9.4f}{v['precision']:>8.4f}{v['recall']:>8.4f}")
+        print(f"{k:<15}{v['iou']:>8.4f}{v['f1']:>9.4f}{v['precision']:>8.4f}{v['recall']:>8.4f}"
+              f"{v['iou_img']:>10.4f}{v['iou_le30']:>10.4f}")
+    print("IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only")
     print("weights", res["weighted"]["weights"], "| post", (o, ma), "| IoU 95% CI", np.round(res["weighted+post"]["iou_ci95"], 4))
 
 
@@ -330,9 +340,10 @@ def report(a):
         print("no fused folds yet"); return
     R = [json.loads(f.read_text()) for f in files]
     print(f"{len(R)} folds, {a.input}{a.tag}: mean ± sd across folds (test fold only)")
-    print(f"{'method':<15}" + "".join(f"{k:>16}" for k in ("iou", "f1", "precision", "recall")))
+    ks = ("iou", "f1", "precision", "recall", "iou_img", "iou_le30")
+    print(f"{'method':<15}" + "".join(f"{k:>16}" for k in ks))
     for m in R[0]:
-        print(f"{m:<15}" + "".join(f"{np.mean([r[m][k] for r in R]):>9.4f}±{np.std([r[m][k] for r in R]):.3f}" for k in ("iou", "f1", "precision", "recall")))
+        print(f"{m:<15}" + "".join(f"{np.mean([r[m][k] for r in R]):>9.4f}±{np.std([r[m][k] for r in R]):.3f}" for k in ks))
     for e in ("bay", "time"):
         f = Path(a.out) / f"fuse_{e}_{a.input}{a.tag}.json"
         if f.exists():
@@ -360,6 +371,8 @@ def main():
         p.add_argument("--patience", type=int, default=8); p.add_argument("--workers", type=int, default=2)
         p.add_argument("--db_off", type=float, default=1.5); p.add_argument("--speckle", type=float, default=0.3)
         p.add_argument("--tta", type=int, default=1); p.add_argument("--seed", type=int, default=0)
+        p.add_argument("--max_train_oil", type=float, default=1.0,
+                       help="drop TRAIN tiles whose oil fraction is above this (e.g. 0.5); val/test are untouched")
 
     t = sub.add_parser("train"); common(t); trainargs(t)
     t.add_argument("--exp", default="fold0"); t.add_argument("--model", required=True, choices=MODELS)
