@@ -108,6 +108,8 @@ those labels first.
 
 Copy `nga_train.py` into `cache/`, then create a private Kaggle dataset named `nga-cache` from that folder (about 1.4 GB).
 
+> `kaggle_runbook.ipynb` contains steps 4-6 as ready-to-run cells (Kaggle: File > Import Notebook). It finds the dataset path itself.
+
 ### 4. Smoke test on Kaggle
 
 New notebook, accelerator GPU T4, Internet on, add the `nga-cache` dataset as input.
