@@ -1,0 +1,296 @@
+Time
+#
+Log Message
+7.1s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.1s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.1s	3	0.00s - to python to disable frozen modules.
+7.1s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+7.7s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.7s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.7s	7	0.00s - to python to disable frozen modules.
+7.7s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+12.1s	9	data: /kaggle/input/datasets/jjenus/nga-cache
+12.2s	10	===== holdouts
+20.4s	11	bay_unet_vv3: train 677  val 180  test 116  device cuda
+29.8s	12	Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+29.8s	13	
+config.json:   0%|                                    | 0.00/156 [00:00<?, ?B/s]
+config.json: 100%|██████████████████████████████| 156/156 [00:00<00:00, 676kB/s]
+30.0s	14	
+31.0s	15	
+model.safetensors: reconstructing file:   0%|      |  0.00B / 87.3MB            [A
+model.safetensors: downloading bytes:                       |  0.00B            
+model.safetensors: downloading bytes: ████▋                 | 18.8MB            
+model.safetensors: downloading bytes: ████████▋             | 34.5MB, 1.86MB/s  
+model.safetensors: downloading bytes: █████████████▍        | 53.3MB, 3.39MB/s  
+model.safetensors: downloading bytes: ██████████████████▏   | 72.2MB, 5.19MB/s  
+31.0s	16	
+model.safetensors: reconstructing file: 100%|██████| 87.3MB / 87.3MB            [A
+model.safetensors: downloading bytes: ██████████████████████| 80.6MB, 7.75MB/s  
+model.safetensors: downloading bytes: ██████████████████████| 80.6MB, 7.75MB/s  
+31.0s	17	
+model.safetensors: reconstructing file: 100%|██████| 87.3MB / 87.3MB, 8.51MB/s  
+288.4s	18	ep 00 loss 1.6292  val IoU 0.5614  F1 0.7191
+335.1s	19	ep 01 loss 1.0647  val IoU 0.7508  F1 0.8576
+354.3s	20	ep 02 loss 0.8117  val IoU 0.8016  F1 0.8899
+370.4s	21	ep 03 loss 0.6812  val IoU 0.8254  F1 0.9043
+386.1s	22	ep 04 loss 0.5989  val IoU 0.8074  F1 0.8934
+401.5s	23	ep 05 loss 0.5273  val IoU 0.7965  F1 0.8867
+416.9s	24	ep 06 loss 0.4996  val IoU 0.8377  F1 0.9117
+432.6s	25	ep 07 loss 0.4506  val IoU 0.8382  F1 0.9120
+448.4s	26	ep 08 loss 0.4195  val IoU 0.8384  F1 0.9121
+464.1s	27	ep 09 loss 0.4037  val IoU 0.8322  F1 0.9084
+479.6s	28	ep 10 loss 0.4217  val IoU 0.8406  F1 0.9134
+495.2s	29	ep 11 loss 0.3824  val IoU 0.8517  F1 0.9199
+510.9s	30	ep 12 loss 0.3905  val IoU 0.8464  F1 0.9168
+526.5s	31	ep 13 loss 0.3769  val IoU 0.8515  F1 0.9198
+542.1s	32	ep 14 loss 0.3388  val IoU 0.8401  F1 0.9131
+557.8s	33	ep 15 loss 0.3719  val IoU 0.8444  F1 0.9156
+573.3s	34	ep 16 loss 0.3356  val IoU 0.8562  F1 0.9226
+589.0s	35	ep 17 loss 0.3243  val IoU 0.8505  F1 0.9192
+604.5s	36	ep 18 loss 0.3275  val IoU 0.8526  F1 0.9204
+620.0s	37	ep 19 loss 0.3440  val IoU 0.8527  F1 0.9205
+635.6s	38	ep 20 loss 0.3294  val IoU 0.8545  F1 0.9216
+651.2s	39	ep 21 loss 0.3218  val IoU 0.8478  F1 0.9176
+666.7s	40	ep 22 loss 0.3336  val IoU 0.8504  F1 0.9192
+682.3s	41	ep 23 loss 0.3396  val IoU 0.8557  F1 0.9222
+697.9s	42	ep 24 loss 0.3299  val IoU 0.8506  F1 0.9193
+697.9s	43	early stop
+717.3s	44	bay_unet_vv3 @0.5  val IoU 0.8562  test IoU 0.7638
+717.4s	45	bay_dlv3p_vv3: train 677  val 180  test 116  device cuda
+727.4s	46	ep 00 loss 1.2704  val IoU 0.5345  F1 0.6967
+734.2s	47	ep 01 loss 0.7593  val IoU 0.7820  F1 0.8777
+746.1s	48	ep 02 loss 0.5936  val IoU 0.6895  F1 0.8162
+758.1s	49	ep 03 loss 0.4901  val IoU 0.8252  F1 0.9042
+769.9s	50	ep 04 loss 0.4477  val IoU 0.8274  F1 0.9055
+781.5s	51	ep 05 loss 0.4042  val IoU 0.8310  F1 0.9077
+793.3s	52	ep 06 loss 0.4045  val IoU 0.8336  F1 0.9092
+804.8s	53	ep 07 loss 0.3865  val IoU 0.8284  F1 0.9061
+816.3s	54	ep 08 loss 0.3966  val IoU 0.8337  F1 0.9093
+828.0s	55	ep 09 loss 0.3579  val IoU 0.8116  F1 0.8960
+839.7s	56	ep 10 loss 0.3455  val IoU 0.8412  F1 0.9137
+851.4s	57	ep 11 loss 0.3126  val IoU 0.8362  F1 0.9108
+863.1s	58	ep 12 loss 0.2944  val IoU 0.8309  F1 0.9077
+874.6s	59	ep 13 loss 0.2743  val IoU 0.8464  F1 0.9168
+886.3s	60	ep 14 loss 0.2953  val IoU 0.8465  F1 0.9169
+897.9s	61	ep 15 loss 0.2632  val IoU 0.8388  F1 0.9123
+909.4s	62	ep 16 loss 0.2639  val IoU 0.8497  F1 0.9187
+921.1s	63	ep 17 loss 0.2617  val IoU 0.8326  F1 0.9087
+932.7s	64	ep 18 loss 0.2610  val IoU 0.8474  F1 0.9174
+944.3s	65	ep 19 loss 0.2551  val IoU 0.8472  F1 0.9173
+955.9s	66	ep 20 loss 0.2512  val IoU 0.8416  F1 0.9140
+967.4s	67	ep 21 loss 0.2499  val IoU 0.8410  F1 0.9136
+979.0s	68	ep 22 loss 0.2471  val IoU 0.8495  F1 0.9186
+990.5s	69	ep 23 loss 0.2374  val IoU 0.8485  F1 0.9180
+1002.1s	70	ep 24 loss 0.2291  val IoU 0.8444  F1 0.9157
+1002.1s	71	early stop
+1008.5s	72	bay_dlv3p_vv3 @0.5  val IoU 0.8501  test IoU 0.8169
+1008.6s	73	bay_segformer_vv3: train 677  val 180  test 116  device cuda
+1021.1s	74	
+config.json:   0%|                                  | 0.00/70.0k [00:00<?, ?B/s]
+config.json: 100%|█████████████████████████| 70.0k/70.0k [00:00<00:00, 49.3MB/s]
+1021.1s	75	[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+1021.3s	76	
+1022.7s	77	
+pytorch_model.bin: reconstructing file:   0%|      |  0.00B / 54.7MB            [A
+pytorch_model.bin: downloading bytes:                       |  0.00B            
+pytorch_model.bin: downloading bytes: █▋                    | 4.19MB            
+pytorch_model.bin: downloading bytes: ███▎                  | 8.39MB,  413kB/s  
+pytorch_model.bin: downloading bytes: █████▋                | 14.3MB,  821kB/s  
+pytorch_model.bin: downloading bytes: █████████▎            | 23.1MB, 1.39MB/s  
+pytorch_model.bin: downloading bytes: ██████████████▎       | 35.7MB, 2.23MB/s  
+pytorch_model.bin: downloading bytes: ████████████████████▋ | 51.4MB, 3.79MB/s  
+1022.7s	78	
+pytorch_model.bin: reconstructing file: 100%|██████| 54.7MB / 54.7MB            [A
+pytorch_model.bin: downloading bytes: ██████████████████████| 51.4MB, 4.87MB/s  
+pytorch_model.bin: downloading bytes: ██████████████████████| 51.4MB, 4.87MB/s  
+1022.7s	79	
+pytorch_model.bin: reconstructing file: 100%|██████| 54.7MB / 54.7MB, 5.27MB/s  
+1023.0s	80	
+Loading weights:   0%|                                  | 0/192 [00:00<?, ?it/s]
+Loading weights: 100%|█████████████████████| 192/192 [00:00<00:00, 11784.68it/s]
+1023.0s	81	[transformers] [1mSegformerForSemanticSegmentation LOAD REPORT[0m from: nvidia/mit-b1
+1023.0s	82	Key                                                     | Status     | 
+1023.0s	83	--------------------------------------------------------+------------+-
+1023.0s	84	classifier.bias                                         | [38;5;208mUNEXPECTED[0m | 
+1023.0s	85	classifier.weight                                       | [38;5;208mUNEXPECTED[0m | 
+1023.0s	86	decode_head.batch_norm.running_mean                     | [31mMISSING[0m    | 
+1023.0s	87	decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | [31mMISSING[0m    | 
+1023.0s	88	decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | [31mMISSING[0m    | 
+1023.0s	89	decode_head.linear_fuse.weight                          | [31mMISSING[0m    | 
+1023.0s	90	decode_head.batch_norm.bias                             | [31mMISSING[0m    | 
+1023.0s	91	decode_head.batch_norm.num_batches_tracked              | [31mMISSING[0m    | 
+1023.0s	92	decode_head.batch_norm.weight                           | [31mMISSING[0m    | 
+1023.0s	93	decode_head.classifier.bias                             | [31mMISSING[0m    | 
+1023.0s	94	decode_head.classifier.weight                           | [31mMISSING[0m    | 
+1023.0s	95	decode_head.batch_norm.running_var                      | [31mMISSING[0m    | 
+1023.0s	96	
+1023.0s	97	Notes:
+1023.0s	98	- [38;5;208mUNEXPECTED:[0m	[3mcan be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+1023.0s	99	- [31mMISSING:[0m	[3mthose params were newly initialized because missing from the checkpoint. Consider training on your downstream task.[0m
+1023.4s	100	
+1024.3s	101	
+model.safetensors: reconstructing file:   0%|      |  0.00B / 54.7MB            [A
+model.safetensors: downloading bytes:                       |  0.00B            
+model.safetensors: downloading bytes: ▌                     | 1.41MB            
+model.safetensors: downloading bytes: █▏                    | 2.89MB,  139kB/s  
+model.safetensors: downloading bytes: ███▋                  | 9.10MB,  285kB/s  
+model.safetensors: downloading bytes: ██████████▎           | 25.8MB,  893kB/s  
+model.safetensors: downloading bytes: ██████████████████▉   | 47.1MB, 2.52MB/s  
+1024.3s	102	
+model.safetensors: reconstructing file: 100%|██████| 54.7MB / 54.7MB            [A
+model.safetensors: downloading bytes: ██████████████████████| 51.3MB, 4.96MB/s  
+model.safetensors: downloading bytes: ██████████████████████| 51.3MB, 4.96MB/s  
+1024.3s	103	
+model.safetensors: reconstructing file: 100%|██████| 54.7MB / 54.7MB, 5.33MB/s  
+1031.8s	104	ep 00 loss 1.3455  val IoU 0.5911  F1 0.7430
+1039.7s	105	ep 01 loss 0.9725  val IoU 0.7521  F1 0.8585
+1052.4s	106	ep 02 loss 0.6742  val IoU 0.8294  F1 0.9068
+1065.2s	107	ep 03 loss 0.5471  val IoU 0.8450  F1 0.9160
+1077.7s	108	ep 04 loss 0.4562  val IoU 0.8470  F1 0.9172
+1090.1s	109	ep 05 loss 0.4137  val IoU 0.8491  F1 0.9184
+1102.4s	110	ep 06 loss 0.4183  val IoU 0.8547  F1 0.9216
+1114.7s	111	ep 07 loss 0.3675  val IoU 0.8482  F1 0.9179
+1126.9s	112	ep 08 loss 0.3619  val IoU 0.8534  F1 0.9209
+1139.3s	113	ep 09 loss 0.3721  val IoU 0.8574  F1 0.9232
+1151.8s	114	ep 10 loss 0.3375  val IoU 0.8481  F1 0.9178
+1164.2s	115	ep 11 loss 0.3620  val IoU 0.8566  F1 0.9228
+1176.5s	116	ep 12 loss 0.3632  val IoU 0.8541  F1 0.9213
+1188.7s	117	ep 13 loss 0.3474  val IoU 0.8578  F1 0.9234
+1201.1s	118	ep 14 loss 0.3271  val IoU 0.8525  F1 0.9204
+1213.4s	119	ep 15 loss 0.3513  val IoU 0.8517  F1 0.9199
+1225.7s	120	ep 16 loss 0.3448  val IoU 0.8549  F1 0.9218
+1238.1s	121	ep 17 loss 0.3281  val IoU 0.8548  F1 0.9217
+1250.4s	122	ep 18 loss 0.3135  val IoU 0.8570  F1 0.9230
+1262.8s	123	ep 19 loss 0.3090  val IoU 0.8538  F1 0.9211
+1275.0s	124	ep 20 loss 0.3419  val IoU 0.8573  F1 0.9232
+1287.4s	125	ep 21 loss 0.3155  val IoU 0.8534  F1 0.9209
+1287.4s	126	early stop
+1294.5s	127	bay_segformer_vv3 @0.5  val IoU 0.8590  test IoU 0.8510
+1372.8s	128	
+1372.8s	129	bay vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+1372.8s	130	method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+1372.8s	131	unet             0.7638   0.8661  0.9258  0.8137    0.6908    0.8087
+1372.8s	132	dlv3p            0.8260   0.9047  0.9112  0.8983    0.6492    0.7879
+1372.8s	133	segformer        0.8519   0.9200  0.9037  0.9369    0.7164    0.8040
+1372.8s	134	average          0.8481   0.9178  0.9258  0.9100    0.7037    0.8175
+1372.8s	135	weighted         0.8497   0.9187  0.9259  0.9116    0.7119    0.8192
+1372.8s	136	weighted+post    0.8497   0.9187  0.9265  0.9110    0.7076    0.8192
+1372.8s	137	IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+1372.8s	138	weights {'unet': 0.4, 'dlv3p': 0.2, 'segformer': 0.4} | post (0, 150) | IoU 95% CI [0.8241 0.8673]
+1372.8s	139	time_unet_vv3: train 560  val 140  test 134  device cuda
+1389.2s	140	ep 00 loss 1.6672  val IoU 0.4728  F1 0.6420
+1399.2s	141	ep 01 loss 1.1623  val IoU 0.7542  F1 0.8599
+1412.5s	142	ep 02 loss 0.9348  val IoU 0.8098  F1 0.8949
+1425.9s	143	ep 03 loss 0.7704  val IoU 0.8136  F1 0.8972
+1438.9s	144	ep 04 loss 0.6693  val IoU 0.8419  F1 0.9141
+1451.8s	145	ep 05 loss 0.6154  val IoU 0.8264  F1 0.9050
+1464.4s	146	ep 06 loss 0.5433  val IoU 0.8300  F1 0.9071
+1477.2s	147	ep 07 loss 0.5100  val IoU 0.8364  F1 0.9109
+1490.1s	148	ep 08 loss 0.4837  val IoU 0.8397  F1 0.9129
+1503.0s	149	ep 09 loss 0.4694  val IoU 0.8221  F1 0.9024
+1515.9s	150	ep 10 loss 0.4314  val IoU 0.8526  F1 0.9205
+1528.9s	151	ep 11 loss 0.4491  val IoU 0.8355  F1 0.9104
+1541.7s	152	ep 12 loss 0.4159  val IoU 0.8379  F1 0.9118
+1554.5s	153	ep 13 loss 0.3841  val IoU 0.8469  F1 0.9171
+1567.3s	154	ep 14 loss 0.3944  val IoU 0.8402  F1 0.9132
+1580.1s	155	ep 15 loss 0.3730  val IoU 0.8543  F1 0.9215
+1593.1s	156	ep 16 loss 0.3775  val IoU 0.8583  F1 0.9238
+1606.1s	157	ep 17 loss 0.3479  val IoU 0.8600  F1 0.9247
+1619.1s	158	ep 18 loss 0.3446  val IoU 0.8563  F1 0.9226
+1632.0s	159	ep 19 loss 0.3643  val IoU 0.8457  F1 0.9164
+1644.9s	160	ep 20 loss 0.3438  val IoU 0.8578  F1 0.9235
+1657.7s	161	ep 21 loss 0.3369  val IoU 0.8540  F1 0.9212
+1670.6s	162	ep 22 loss 0.3689  val IoU 0.8557  F1 0.9222
+1683.4s	163	ep 23 loss 0.3560  val IoU 0.8564  F1 0.9227
+1696.3s	164	ep 24 loss 0.3405  val IoU 0.8565  F1 0.9227
+1704.5s	165	time_unet_vv3 @0.5  val IoU 0.8612  test IoU 0.8547
+1704.7s	166	time_dlv3p_vv3: train 560  val 140  test 134  device cuda
+1710.6s	167	ep 00 loss 1.3353  val IoU 0.4131  F1 0.5846
+1716.2s	168	ep 01 loss 0.8715  val IoU 0.7509  F1 0.8577
+1725.9s	169	ep 02 loss 0.6613  val IoU 0.8235  F1 0.9032
+1735.6s	170	ep 03 loss 0.5220  val IoU 0.7827  F1 0.8781
+1745.2s	171	ep 04 loss 0.4805  val IoU 0.8337  F1 0.9093
+1754.9s	172	ep 05 loss 0.4790  val IoU 0.8407  F1 0.9134
+1764.5s	173	ep 06 loss 0.4564  val IoU 0.8309  F1 0.9076
+1774.1s	174	ep 07 loss 0.4347  val IoU 0.8259  F1 0.9046
+1783.6s	175	ep 08 loss 0.3908  val IoU 0.8366  F1 0.9110
+1793.1s	176	ep 09 loss 0.3902  val IoU 0.8348  F1 0.9100
+1802.6s	177	ep 10 loss 0.3759  val IoU 0.8472  F1 0.9173
+1812.3s	178	ep 11 loss 0.3571  val IoU 0.8272  F1 0.9054
+1821.8s	179	ep 12 loss 0.3691  val IoU 0.8421  F1 0.9143
+1831.3s	180	ep 13 loss 0.3351  val IoU 0.8438  F1 0.9153
+1840.8s	181	ep 14 loss 0.3388  val IoU 0.8505  F1 0.9192
+1850.5s	182	ep 15 loss 0.3166  val IoU 0.8447  F1 0.9158
+1860.0s	183	ep 16 loss 0.3169  val IoU 0.8468  F1 0.9171
+1869.5s	184	ep 17 loss 0.2892  val IoU 0.8511  F1 0.9196
+1879.2s	185	ep 18 loss 0.2616  val IoU 0.8508  F1 0.9194
+1888.7s	186	ep 19 loss 0.2607  val IoU 0.8516  F1 0.9199
+1898.4s	187	ep 20 loss 0.2557  val IoU 0.8542  F1 0.9214
+1908.0s	188	ep 21 loss 0.2401  val IoU 0.8545  F1 0.9215
+1917.7s	189	ep 22 loss 0.2805  val IoU 0.8553  F1 0.9220
+1927.3s	190	ep 23 loss 0.2569  val IoU 0.8547  F1 0.9217
+1936.9s	191	ep 24 loss 0.2384  val IoU 0.8534  F1 0.9209
+1942.8s	192	time_dlv3p_vv3 @0.5  val IoU 0.8584  test IoU 0.8440
+1942.9s	193	time_segformer_vv3: train 560  val 140  test 134  device cuda
+1943.0s	194	[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+1943.2s	195	
+Loading weights:   0%|                                  | 0/192 [00:00<?, ?it/s]
+Loading weights: 100%|██████████████████████| 192/192 [00:00<00:00, 9964.94it/s]
+1943.2s	196	[transformers] [1mSegformerForSemanticSegmentation LOAD REPORT[0m from: nvidia/mit-b1
+1943.2s	197	Key                                                     | Status     | 
+1943.2s	198	--------------------------------------------------------+------------+-
+1943.2s	199	classifier.bias                                         | [38;5;208mUNEXPECTED[0m | 
+1943.2s	200	classifier.weight                                       | [38;5;208mUNEXPECTED[0m | 
+1943.2s	201	decode_head.batch_norm.running_mean                     | [31mMISSING[0m    | 
+1943.2s	202	decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | [31mMISSING[0m    | 
+1943.2s	203	decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | [31mMISSING[0m    | 
+1943.2s	204	decode_head.linear_fuse.weight                          | [31mMISSING[0m    | 
+1943.2s	205	decode_head.batch_norm.bias                             | [31mMISSING[0m    | 
+1943.2s	206	decode_head.batch_norm.num_batches_tracked              | [31mMISSING[0m    | 
+1943.2s	207	decode_head.batch_norm.weight                           | [31mMISSING[0m    | 
+1943.2s	208	decode_head.classifier.bias                             | [31mMISSING[0m    | 
+1943.2s	209	decode_head.classifier.weight                           | [31mMISSING[0m    | 
+1943.2s	210	decode_head.batch_norm.running_var                      | [31mMISSING[0m    | 
+1943.2s	211	
+1943.2s	212	Notes:
+1943.2s	213	- [38;5;208mUNEXPECTED:[0m	[3mcan be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+1943.2s	214	- [31mMISSING:[0m	[3mthose params were newly initialized because missing from the checkpoint. Consider training on your downstream task.[0m
+1949.8s	215	ep 00 loss 1.3916  val IoU 0.4303  F1 0.6016
+1956.3s	216	ep 01 loss 1.0625  val IoU 0.6826  F1 0.8114
+1966.5s	217	ep 02 loss 0.8108  val IoU 0.8356  F1 0.9104
+1976.8s	218	ep 03 loss 0.6109  val IoU 0.8307  F1 0.9075
+1987.0s	219	ep 04 loss 0.5225  val IoU 0.8467  F1 0.9170
+1997.3s	220	ep 05 loss 0.4639  val IoU 0.8433  F1 0.9150
+2007.5s	221	ep 06 loss 0.4468  val IoU 0.8548  F1 0.9217
+2017.7s	222	ep 07 loss 0.4453  val IoU 0.8628  F1 0.9263
+2028.0s	223	ep 08 loss 0.3768  val IoU 0.8464  F1 0.9168
+2038.2s	224	ep 09 loss 0.3806  val IoU 0.8504  F1 0.9191
+2048.3s	225	ep 10 loss 0.3613  val IoU 0.8578  F1 0.9234
+2058.5s	226	ep 11 loss 0.3613  val IoU 0.8594  F1 0.9244
+2068.6s	227	ep 12 loss 0.3817  val IoU 0.8585  F1 0.9239
+2078.7s	228	ep 13 loss 0.3566  val IoU 0.8589  F1 0.9241
+2088.9s	229	ep 14 loss 0.3481  val IoU 0.8610  F1 0.9253
+2099.1s	230	ep 15 loss 0.3579  val IoU 0.8611  F1 0.9254
+2099.1s	231	early stop
+2105.7s	232	time_segformer_vv3 @0.5  val IoU 0.8632  test IoU 0.8507
+2167.9s	233	
+2167.9s	234	time vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+2167.9s	235	method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+2167.9s	236	unet             0.8559   0.9223  0.9410  0.9044    0.7427    0.8103
+2167.9s	237	dlv3p            0.8386   0.9122  0.9635  0.8661    0.7219    0.7957
+2167.9s	238	segformer        0.8509   0.9194  0.9429  0.8971    0.7511    0.8120
+2167.9s	239	average          0.8574   0.9232  0.9551  0.8935    0.7556    0.8198
+2167.9s	240	weighted         0.8585   0.9239  0.9534  0.8961    0.7589    0.8210
+2167.9s	241	weighted+post    0.8585   0.9239  0.9535  0.8960    0.7588    0.8211
+2167.9s	242	IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+2167.9s	243	weights {'unet': 0.3, 'dlv3p': 0.3, 'segformer': 0.4} | post (0, 50) | IoU 95% CI [0.8248 0.8756]
+2167.9s	244	no fused folds yet
+2174.8s	245	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+2174.8s	246	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+2175.0s	247	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+2175.0s	248	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+2175.7s	249	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+2175.8s	250	[NbConvertApp] Writing 24270 bytes to __notebook__.ipynb
+2178.4s	251	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+2178.8s	252	[NbConvertApp] Writing 297122 bytes to __results__.html

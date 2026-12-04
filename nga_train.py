@@ -238,7 +238,7 @@ def train(a):
         q = predict(model, imgs, idx, stats, a.input, dev, tta=bool(a.tta))
         np.save(run / f"{name}_probs.npy", q); np.save(run / f"{name}_idx.npy", idx)
         res[name] = scores(*confusion(q, np.asarray(msks[idx]), 128))
-    (run / "done.json").write_text(json.dumps(dict(best_val_iou=best, at_0p5=res, args=vars(a)), indent=1, default=str))
+    (run / "done.json").write_text(json.dumps(dict(best_val_iou=best, at_0p5=res, n_train=len(tr), n_val=len(va), n_test=len(te), args=vars(a)), indent=1, default=str))
     print(f"{run.name} @0.5  val IoU {res['val']['iou']:.4f}  test IoU {res['test']['iou']:.4f}", flush=True)
     del model, opt
     if cuda:

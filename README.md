@@ -203,3 +203,9 @@ Outputs per run in `runs/<exp>_<model>_<input><tag>/`: `best.pt`, `log.csv`, `va
 - Trujillo-Acatitla et al., Sentinel-1 SAR oil spill dataset, Zenodo (CC BY 4.0): <https://zenodo.org/records/8346860>
 - Juarez et al., Peruvian coastal Sentinel-1 oil spill dataset, IEEE DataPort: <https://ieee-dataport.org/documents/peruvian-coastal-sentinel-1-sar-oil-spill-segmentation-dataset>
 - NGA-Spill: record its source and licence here before sharing results.
+
+
+## Research notes
+- [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md): data, method, results, limitations, next steps
+- [docs/GLOSSARY.md](docs/GLOSSARY.md): every term explained
+- `analysis_notebook.ipynb`: rebuilds the tables and draws all charts at runtime (no images are stored in the repo)

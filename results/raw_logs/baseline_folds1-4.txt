@@ -1,0 +1,466 @@
+fold1_unet_vv3: train 496  val 179  test 212  device cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+config.json: 100%|██████████████████████████████| 156/156 [00:00<00:00, 824kB/s]
+
+model.safetensors: downloading bytes: █████████████████▋    | 70.4MB, 5.53MB/s  
+model.safetensors: downloading bytes: ██████████████████████| 80.6MB, 7.68MB/s  
+model.safetensors: reconstructing file: 100%|██████| 87.3MB / 87.3MB, 8.44MB/s  
+ep 00 loss 1.7172  val IoU 0.2191  F1 0.3594
+ep 01 loss 1.2066  val IoU 0.7396  F1 0.8503
+ep 02 loss 0.9374  val IoU 0.7709  F1 0.8706
+ep 03 loss 0.7971  val IoU 0.7833  F1 0.8785
+ep 04 loss 0.6801  val IoU 0.7865  F1 0.8805
+ep 05 loss 0.6148  val IoU 0.7389  F1 0.8499
+ep 06 loss 0.5305  val IoU 0.7845  F1 0.8793
+ep 07 loss 0.4808  val IoU 0.8031  F1 0.8908
+ep 08 loss 0.4342  val IoU 0.8363  F1 0.9108
+ep 09 loss 0.4497  val IoU 0.8385  F1 0.9122
+ep 10 loss 0.4070  val IoU 0.8238  F1 0.9034
+ep 11 loss 0.3780  val IoU 0.8113  F1 0.8958
+ep 12 loss 0.3932  val IoU 0.8386  F1 0.9122
+ep 13 loss 0.3913  val IoU 0.7885  F1 0.8817
+ep 14 loss 0.3839  val IoU 0.8229  F1 0.9028
+ep 15 loss 0.3398  val IoU 0.8155  F1 0.8983
+ep 16 loss 0.3615  val IoU 0.8210  F1 0.9017
+ep 17 loss 0.3555  val IoU 0.8157  F1 0.8985
+ep 18 loss 0.3674  val IoU 0.8220  F1 0.9023
+ep 19 loss 0.3537  val IoU 0.8124  F1 0.8965
+ep 20 loss 0.3303  val IoU 0.8245  F1 0.9038
+early stop
+fold1_unet_vv3 @0.5  val IoU 0.8416  test IoU 0.8096
+fold1_dlv3p_vv3: train 496  val 179  test 212  device cuda
+ep 00 loss 1.3347  val IoU 0.3567  F1 0.5258
+ep 01 loss 0.9024  val IoU 0.7541  F1 0.8598
+ep 02 loss 0.6770  val IoU 0.8271  F1 0.9053
+ep 03 loss 0.5161  val IoU 0.8218  F1 0.9022
+ep 04 loss 0.4425  val IoU 0.7792  F1 0.8759
+ep 05 loss 0.4448  val IoU 0.8191  F1 0.9006
+ep 06 loss 0.3622  val IoU 0.8291  F1 0.9066
+ep 07 loss 0.3872  val IoU 0.8126  F1 0.8966
+ep 08 loss 0.3797  val IoU 0.8276  F1 0.9057
+ep 09 loss 0.3307  val IoU 0.8387  F1 0.9123
+ep 10 loss 0.3667  val IoU 0.8411  F1 0.9137
+ep 11 loss 0.3556  val IoU 0.8457  F1 0.9164
+ep 12 loss 0.3248  val IoU 0.8493  F1 0.9185
+ep 13 loss 0.3435  val IoU 0.8503  F1 0.9191
+ep 14 loss 0.2988  val IoU 0.8312  F1 0.9078
+ep 15 loss 0.3195  val IoU 0.8511  F1 0.9195
+ep 16 loss 0.2913  val IoU 0.8077  F1 0.8936
+ep 17 loss 0.2854  val IoU 0.8459  F1 0.9165
+ep 18 loss 0.2615  val IoU 0.8391  F1 0.9125
+ep 19 loss 0.2574  val IoU 0.8594  F1 0.9244
+ep 20 loss 0.2482  val IoU 0.8400  F1 0.9130
+ep 21 loss 0.2389  val IoU 0.8559  F1 0.9224
+ep 22 loss 0.2557  val IoU 0.8533  F1 0.9208
+ep 23 loss 0.2531  val IoU 0.8550  F1 0.9218
+ep 24 loss 0.2520  val IoU 0.8490  F1 0.9183
+fold1_dlv3p_vv3 @0.5  val IoU 0.8623  test IoU 0.8295
+fold1_segformer_vv3: train 496  val 179  test 212  device cuda
+config.json: 100%|█████████████████████████| 70.0k/70.0k [00:00<00:00, 53.0MB/s]
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+
+pytorch_model.bin: downloading bytes: ███████████████▍      | 38.5MB, 2.12MB/s  
+pytorch_model.bin: downloading bytes: ██████████████████████| 51.4MB, 4.95MB/s  
+pytorch_model.bin: reconstructing file: 100%|██████| 54.7MB / 54.7MB, 5.33MB/s  
+Loading weights: 100%|██████████████████████| 192/192 [00:00<00:00, 9746.52it/s]
+[transformers] SegformerForSemanticSegmentation LOAD REPORT from: nvidia/mit-b1
+Key                                                     | Status     | 
+--------------------------------------------------------+------------+-
+classifier.weight                                       | UNEXPECTED | 
+classifier.bias                                         | UNEXPECTED | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | MISSING    | 
+decode_head.batch_norm.running_var                      | MISSING    | 
+decode_head.batch_norm.weight                           | MISSING    | 
+decode_head.batch_norm.running_mean                     | MISSING    | 
+decode_head.linear_fuse.weight                          | MISSING    | 
+decode_head.batch_norm.bias                             | MISSING    | 
+decode_head.batch_norm.num_batches_tracked              | MISSING    | 
+decode_head.classifier.weight                           | MISSING    | 
+decode_head.classifier.bias                             | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+model.safetensors: downloading bytes: ███████████████████▋  | 48.9MB, 3.47MB/s  
+model.safetensors: downloading bytes: ██████████████████████| 51.3MB, 4.92MB/s  
+model.safetensors: reconstructing file: 100%|██████| 54.7MB / 54.7MB, 5.31MB/s  
+ep 00 loss 1.4147  val IoU 0.4761  F1 0.6451
+ep 01 loss 1.0820  val IoU 0.6573  F1 0.7932
+ep 02 loss 0.8262  val IoU 0.8164  F1 0.8989
+ep 03 loss 0.6679  val IoU 0.8529  F1 0.9206
+ep 04 loss 0.5671  val IoU 0.8347  F1 0.9099
+ep 05 loss 0.4925  val IoU 0.8636  F1 0.9268
+ep 06 loss 0.4360  val IoU 0.8672  F1 0.9289
+ep 07 loss 0.4056  val IoU 0.8608  F1 0.9252
+ep 08 loss 0.3881  val IoU 0.8628  F1 0.9264
+ep 09 loss 0.3587  val IoU 0.8701  F1 0.9305
+ep 10 loss 0.3459  val IoU 0.8690  F1 0.9299
+ep 11 loss 0.3280  val IoU 0.8722  F1 0.9317
+ep 12 loss 0.3480  val IoU 0.8704  F1 0.9307
+ep 13 loss 0.3113  val IoU 0.8713  F1 0.9312
+ep 14 loss 0.3158  val IoU 0.8688  F1 0.9298
+ep 15 loss 0.3378  val IoU 0.8744  F1 0.9330
+ep 16 loss 0.3113  val IoU 0.8720  F1 0.9317
+ep 17 loss 0.3160  val IoU 0.8732  F1 0.9323
+ep 18 loss 0.3268  val IoU 0.8719  F1 0.9315
+ep 19 loss 0.3028  val IoU 0.8737  F1 0.9326
+ep 20 loss 0.3459  val IoU 0.8735  F1 0.9325
+ep 21 loss 0.3324  val IoU 0.8733  F1 0.9324
+ep 22 loss 0.3199  val IoU 0.8739  F1 0.9327
+ep 23 loss 0.3119  val IoU 0.8739  F1 0.9327
+early stop
+fold1_segformer_vv3 @0.5  val IoU 0.8745  test IoU 0.8487
+
+fold1 vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+unet             0.8068   0.8931  0.9034  0.8830    0.7140    0.7937
+dlv3p            0.8337   0.9093  0.9242  0.8949    0.7218    0.8029
+segformer        0.8486   0.9181  0.9194  0.9168    0.7444    0.8200
+average          0.8466   0.9169  0.9182  0.9157    0.7461    0.8190
+weighted         0.8516   0.9199  0.9270  0.9128    0.7485    0.8241
+weighted+post    0.8516   0.9198  0.9276  0.9122    0.7394    0.8241
+IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+weights {'unet': 0.1, 'dlv3p': 0.3, 'segformer': 0.6} | post (0, 150) | IoU 95% CI [0.7884 0.8724]
+fold2_unet_vv3: train 408  val 191  test 212  device cuda
+ep 00 loss 1.8067  val IoU 0.1182  F1 0.2114
+ep 01 loss 1.3195  val IoU 0.6304  F1 0.7733
+ep 02 loss 1.0513  val IoU 0.7503  F1 0.8573
+ep 03 loss 0.9003  val IoU 0.6754  F1 0.8063
+ep 04 loss 0.7684  val IoU 0.7934  F1 0.8848
+ep 05 loss 0.6975  val IoU 0.8345  F1 0.9098
+ep 06 loss 0.6320  val IoU 0.8405  F1 0.9134
+ep 07 loss 0.6033  val IoU 0.8069  F1 0.8932
+ep 08 loss 0.5392  val IoU 0.7971  F1 0.8871
+ep 09 loss 0.5401  val IoU 0.8058  F1 0.8925
+ep 10 loss 0.4809  val IoU 0.8077  F1 0.8937
+ep 11 loss 0.4658  val IoU 0.8252  F1 0.9042
+ep 12 loss 0.4381  val IoU 0.8372  F1 0.9114
+ep 13 loss 0.4307  val IoU 0.8517  F1 0.9199
+ep 14 loss 0.3888  val IoU 0.8506  F1 0.9193
+ep 15 loss 0.4319  val IoU 0.8265  F1 0.9050
+ep 16 loss 0.3937  val IoU 0.8273  F1 0.9055
+ep 17 loss 0.3843  val IoU 0.8398  F1 0.9129
+ep 18 loss 0.3820  val IoU 0.8386  F1 0.9122
+ep 19 loss 0.3279  val IoU 0.8362  F1 0.9108
+ep 20 loss 0.3558  val IoU 0.8447  F1 0.9158
+ep 21 loss 0.3924  val IoU 0.8563  F1 0.9226
+ep 22 loss 0.3441  val IoU 0.8520  F1 0.9201
+ep 23 loss 0.3590  val IoU 0.8540  F1 0.9213
+ep 24 loss 0.3719  val IoU 0.8530  F1 0.9207
+fold2_unet_vv3 @0.5  val IoU 0.8565  test IoU 0.7889
+fold2_dlv3p_vv3: train 408  val 191  test 212  device cuda
+ep 00 loss 1.4105  val IoU 0.2262  F1 0.3690
+ep 01 loss 0.9830  val IoU 0.5701  F1 0.7262
+ep 02 loss 0.7389  val IoU 0.7895  F1 0.8824
+ep 03 loss 0.5863  val IoU 0.8329  F1 0.9088
+ep 04 loss 0.5258  val IoU 0.8249  F1 0.9041
+ep 05 loss 0.4686  val IoU 0.8227  F1 0.9027
+ep 06 loss 0.4182  val IoU 0.8366  F1 0.9111
+ep 07 loss 0.4034  val IoU 0.8302  F1 0.9072
+ep 08 loss 0.4062  val IoU 0.8496  F1 0.9187
+ep 09 loss 0.3629  val IoU 0.8433  F1 0.9150
+ep 10 loss 0.3875  val IoU 0.8488  F1 0.9182
+ep 11 loss 0.3873  val IoU 0.8389  F1 0.9124
+ep 12 loss 0.3690  val IoU 0.8475  F1 0.9174
+ep 13 loss 0.3522  val IoU 0.8530  F1 0.9207
+ep 14 loss 0.3235  val IoU 0.8506  F1 0.9193
+ep 15 loss 0.3768  val IoU 0.8547  F1 0.9216
+ep 16 loss 0.3548  val IoU 0.8542  F1 0.9214
+ep 17 loss 0.3130  val IoU 0.8540  F1 0.9213
+ep 18 loss 0.3443  val IoU 0.8516  F1 0.9198
+ep 19 loss 0.2981  val IoU 0.8438  F1 0.9153
+ep 20 loss 0.3323  val IoU 0.8501  F1 0.9190
+ep 21 loss 0.3140  val IoU 0.8502  F1 0.9190
+ep 22 loss 0.2955  val IoU 0.8512  F1 0.9196
+ep 23 loss 0.3300  val IoU 0.8527  F1 0.9205
+early stop
+fold2_dlv3p_vv3 @0.5  val IoU 0.8569  test IoU 0.8119
+fold2_segformer_vv3: train 408  val 191  test 212  device cuda
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+Loading weights: 100%|██████████████████████| 192/192 [00:00<00:00, 7561.07it/s]
+[transformers] SegformerForSemanticSegmentation LOAD REPORT from: nvidia/mit-b1
+Key                                                     | Status     | 
+--------------------------------------------------------+------------+-
+classifier.weight                                       | UNEXPECTED | 
+classifier.bias                                         | UNEXPECTED | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | MISSING    | 
+decode_head.batch_norm.running_var                      | MISSING    | 
+decode_head.batch_norm.weight                           | MISSING    | 
+decode_head.batch_norm.running_mean                     | MISSING    | 
+decode_head.linear_fuse.weight                          | MISSING    | 
+decode_head.batch_norm.bias                             | MISSING    | 
+decode_head.batch_norm.num_batches_tracked              | MISSING    | 
+decode_head.classifier.weight                           | MISSING    | 
+decode_head.classifier.bias                             | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ep 00 loss 1.4665  val IoU 0.4152  F1 0.5868
+ep 01 loss 1.1835  val IoU 0.6195  F1 0.7650
+ep 02 loss 0.8911  val IoU 0.8038  F1 0.8912
+ep 03 loss 0.7332  val IoU 0.8214  F1 0.9019
+ep 04 loss 0.6278  val IoU 0.8431  F1 0.9149
+ep 05 loss 0.5473  val IoU 0.8321  F1 0.9083
+ep 06 loss 0.5346  val IoU 0.8491  F1 0.9184
+ep 07 loss 0.4525  val IoU 0.8463  F1 0.9168
+ep 08 loss 0.4451  val IoU 0.8459  F1 0.9165
+ep 09 loss 0.3981  val IoU 0.8622  F1 0.9260
+ep 10 loss 0.4127  val IoU 0.8604  F1 0.9249
+ep 11 loss 0.3953  val IoU 0.8532  F1 0.9208
+ep 12 loss 0.3800  val IoU 0.8552  F1 0.9220
+ep 13 loss 0.3473  val IoU 0.8620  F1 0.9259
+ep 14 loss 0.3552  val IoU 0.8558  F1 0.9223
+ep 15 loss 0.3808  val IoU 0.8612  F1 0.9254
+ep 16 loss 0.3600  val IoU 0.8601  F1 0.9248
+ep 17 loss 0.3717  val IoU 0.8609  F1 0.9252
+early stop
+fold2_segformer_vv3 @0.5  val IoU 0.8632  test IoU 0.8710
+
+fold2 vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+unet             0.7950   0.8858  0.9178  0.8560    0.7234    0.8127
+dlv3p            0.8105   0.8953  0.9184  0.8734    0.7111    0.7950
+segformer        0.8711   0.9311  0.9336  0.9286    0.7334    0.8174
+average          0.8237   0.9033  0.9300  0.8781    0.7358    0.8176
+weighted         0.8382   0.9120  0.9294  0.8952    0.7424    0.8219
+weighted+post    0.8369   0.9112  0.9317  0.8916    0.7198    0.8210
+IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+weights {'unet': 0.3, 'dlv3p': 0.2, 'segformer': 0.5} | post (0, 400) | IoU 95% CI [0.7903 0.8837]
+fold3_unet_vv3: train 410  val 175  test 212  device cuda
+ep 00 loss 1.7704  val IoU 0.1271  F1 0.2255
+ep 01 loss 1.3085  val IoU 0.6974  F1 0.8218
+ep 02 loss 1.0089  val IoU 0.6567  F1 0.7927
+ep 03 loss 0.8788  val IoU 0.7493  F1 0.8567
+ep 04 loss 0.7711  val IoU 0.7614  F1 0.8645
+ep 05 loss 0.7340  val IoU 0.7157  F1 0.8343
+ep 06 loss 0.6506  val IoU 0.7730  F1 0.8720
+ep 07 loss 0.6062  val IoU 0.8121  F1 0.8963
+ep 08 loss 0.5996  val IoU 0.7799  F1 0.8763
+ep 09 loss 0.5241  val IoU 0.8110  F1 0.8956
+ep 10 loss 0.4862  val IoU 0.8151  F1 0.8982
+ep 11 loss 0.4379  val IoU 0.7992  F1 0.8884
+ep 12 loss 0.4629  val IoU 0.7941  F1 0.8853
+ep 13 loss 0.4527  val IoU 0.8182  F1 0.9000
+ep 14 loss 0.4054  val IoU 0.8221  F1 0.9024
+ep 15 loss 0.4566  val IoU 0.8105  F1 0.8954
+ep 16 loss 0.4159  val IoU 0.7913  F1 0.8835
+ep 17 loss 0.4313  val IoU 0.8215  F1 0.9020
+ep 18 loss 0.3806  val IoU 0.8262  F1 0.9048
+ep 19 loss 0.3905  val IoU 0.8258  F1 0.9046
+ep 20 loss 0.3568  val IoU 0.8213  F1 0.9019
+ep 21 loss 0.4221  val IoU 0.8279  F1 0.9058
+ep 22 loss 0.3697  val IoU 0.8214  F1 0.9020
+ep 23 loss 0.3643  val IoU 0.8204  F1 0.9014
+ep 24 loss 0.3559  val IoU 0.8249  F1 0.9041
+fold3_unet_vv3 @0.5  val IoU 0.8290  test IoU 0.8614
+fold3_dlv3p_vv3: train 410  val 175  test 212  device cuda
+ep 00 loss 1.4309  val IoU 0.2779  F1 0.4349
+ep 01 loss 0.9877  val IoU 0.6683  F1 0.8012
+ep 02 loss 0.7681  val IoU 0.7546  F1 0.8601
+ep 03 loss 0.6278  val IoU 0.7696  F1 0.8698
+ep 04 loss 0.5261  val IoU 0.7779  F1 0.8751
+ep 05 loss 0.4442  val IoU 0.7473  F1 0.8554
+ep 06 loss 0.5208  val IoU 0.8065  F1 0.8929
+ep 07 loss 0.4141  val IoU 0.7919  F1 0.8838
+ep 08 loss 0.4498  val IoU 0.7926  F1 0.8843
+ep 09 loss 0.3817  val IoU 0.8011  F1 0.8896
+ep 10 loss 0.3647  val IoU 0.7976  F1 0.8874
+ep 11 loss 0.4299  val IoU 0.7846  F1 0.8793
+ep 12 loss 0.3804  val IoU 0.7987  F1 0.8881
+ep 13 loss 0.3581  val IoU 0.8139  F1 0.8974
+ep 14 loss 0.3692  val IoU 0.8033  F1 0.8909
+ep 15 loss 0.3363  val IoU 0.8081  F1 0.8939
+ep 16 loss 0.3228  val IoU 0.7968  F1 0.8869
+ep 17 loss 0.3309  val IoU 0.8081  F1 0.8939
+ep 18 loss 0.3328  val IoU 0.8107  F1 0.8955
+ep 19 loss 0.3425  val IoU 0.8167  F1 0.8991
+ep 20 loss 0.3129  val IoU 0.8063  F1 0.8928
+ep 21 loss 0.3328  val IoU 0.8023  F1 0.8903
+ep 22 loss 0.3302  val IoU 0.8100  F1 0.8950
+ep 23 loss 0.3479  val IoU 0.7986  F1 0.8880
+ep 24 loss 0.2904  val IoU 0.8089  F1 0.8944
+fold3_dlv3p_vv3 @0.5  val IoU 0.8197  test IoU 0.8577
+fold3_segformer_vv3: train 410  val 175  test 212  device cuda
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+Loading weights: 100%|██████████████████████| 192/192 [00:00<00:00, 7024.35it/s]
+[transformers] SegformerForSemanticSegmentation LOAD REPORT from: nvidia/mit-b1
+Key                                                     | Status     | 
+--------------------------------------------------------+------------+-
+classifier.weight                                       | UNEXPECTED | 
+classifier.bias                                         | UNEXPECTED | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | MISSING    | 
+decode_head.batch_norm.running_var                      | MISSING    | 
+decode_head.batch_norm.weight                           | MISSING    | 
+decode_head.batch_norm.running_mean                     | MISSING    | 
+decode_head.linear_fuse.weight                          | MISSING    | 
+decode_head.batch_norm.bias                             | MISSING    | 
+decode_head.batch_norm.num_batches_tracked              | MISSING    | 
+decode_head.classifier.weight                           | MISSING    | 
+decode_head.classifier.bias                             | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ep 00 loss 1.4604  val IoU 0.3775  F1 0.5481
+ep 01 loss 1.1693  val IoU 0.5925  F1 0.7441
+ep 02 loss 0.9266  val IoU 0.7041  F1 0.8264
+ep 03 loss 0.7303  val IoU 0.7365  F1 0.8483
+ep 04 loss 0.6506  val IoU 0.7624  F1 0.8652
+ep 05 loss 0.5835  val IoU 0.7887  F1 0.8819
+ep 06 loss 0.5373  val IoU 0.8025  F1 0.8904
+ep 07 loss 0.4566  val IoU 0.8063  F1 0.8928
+ep 08 loss 0.4604  val IoU 0.7858  F1 0.8800
+ep 09 loss 0.3989  val IoU 0.7951  F1 0.8859
+ep 10 loss 0.4493  val IoU 0.8098  F1 0.8949
+ep 11 loss 0.4092  val IoU 0.8212  F1 0.9018
+ep 12 loss 0.3683  val IoU 0.8095  F1 0.8947
+ep 13 loss 0.3770  val IoU 0.8105  F1 0.8953
+ep 14 loss 0.3633  val IoU 0.8102  F1 0.8951
+ep 15 loss 0.3596  val IoU 0.8202  F1 0.9012
+ep 16 loss 0.3863  val IoU 0.8187  F1 0.9003
+ep 17 loss 0.3665  val IoU 0.8098  F1 0.8949
+ep 18 loss 0.3487  val IoU 0.8227  F1 0.9027
+ep 19 loss 0.3475  val IoU 0.8043  F1 0.8915
+ep 20 loss 0.3457  val IoU 0.8103  F1 0.8952
+ep 21 loss 0.3231  val IoU 0.8216  F1 0.9021
+ep 22 loss 0.3413  val IoU 0.8156  F1 0.8984
+ep 23 loss 0.3323  val IoU 0.8195  F1 0.9008
+ep 24 loss 0.3395  val IoU 0.8190  F1 0.9005
+fold3_segformer_vv3 @0.5  val IoU 0.8225  test IoU 0.8619
+
+fold3 vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+unet             0.8592   0.9243  0.9390  0.9100    0.7339    0.8343
+dlv3p            0.8568   0.9229  0.9356  0.9104    0.7248    0.8293
+segformer        0.8576   0.9234  0.9395  0.9077    0.7398    0.8331
+average          0.8637   0.9268  0.9411  0.9130    0.7408    0.8387
+weighted         0.8639   0.9270  0.9394  0.9150    0.7415    0.8388
+weighted+post    0.8639   0.9270  0.9394  0.9149    0.7415    0.8388
+IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+weights {'unet': 0.4, 'dlv3p': 0.2, 'segformer': 0.4} | post (0, 50) | IoU 95% CI [0.8118 0.8832]
+fold4_unet_vv3: train 512  val 128  test 211  device cuda
+ep 00 loss 1.7100  val IoU 0.2556  F1 0.4071
+ep 01 loss 1.2180  val IoU 0.7800  F1 0.8764
+ep 02 loss 0.9656  val IoU 0.7739  F1 0.8725
+ep 03 loss 0.7909  val IoU 0.7845  F1 0.8793
+ep 04 loss 0.6886  val IoU 0.8499  F1 0.9189
+ep 05 loss 0.6531  val IoU 0.8198  F1 0.9010
+ep 06 loss 0.5713  val IoU 0.8136  F1 0.8972
+ep 07 loss 0.5610  val IoU 0.8270  F1 0.9053
+ep 08 loss 0.5089  val IoU 0.8442  F1 0.9155
+ep 09 loss 0.4903  val IoU 0.8512  F1 0.9196
+ep 10 loss 0.4642  val IoU 0.8422  F1 0.9143
+ep 11 loss 0.4390  val IoU 0.8397  F1 0.9129
+ep 12 loss 0.4203  val IoU 0.8611  F1 0.9254
+ep 13 loss 0.3942  val IoU 0.8568  F1 0.9229
+ep 14 loss 0.4313  val IoU 0.8467  F1 0.9170
+ep 15 loss 0.3804  val IoU 0.8458  F1 0.9165
+ep 16 loss 0.3959  val IoU 0.8497  F1 0.9188
+ep 17 loss 0.3795  val IoU 0.8504  F1 0.9192
+ep 18 loss 0.3742  val IoU 0.8611  F1 0.9254
+ep 19 loss 0.3661  val IoU 0.8595  F1 0.9244
+ep 20 loss 0.3702  val IoU 0.8630  F1 0.9265
+ep 21 loss 0.3400  val IoU 0.8669  F1 0.9287
+ep 22 loss 0.3654  val IoU 0.8658  F1 0.9280
+ep 23 loss 0.3520  val IoU 0.8646  F1 0.9274
+ep 24 loss 0.3502  val IoU 0.8653  F1 0.9278
+fold4_unet_vv3 @0.5  val IoU 0.8707  test IoU 0.8268
+fold4_dlv3p_vv3: train 512  val 128  test 211  device cuda
+ep 00 loss 1.3720  val IoU 0.4152  F1 0.5868
+ep 01 loss 0.9155  val IoU 0.7420  F1 0.8519
+ep 02 loss 0.6770  val IoU 0.8345  F1 0.9098
+ep 03 loss 0.5785  val IoU 0.8392  F1 0.9126
+ep 04 loss 0.4884  val IoU 0.8406  F1 0.9134
+ep 05 loss 0.4643  val IoU 0.8344  F1 0.9097
+ep 06 loss 0.4408  val IoU 0.8317  F1 0.9081
+ep 07 loss 0.4086  val IoU 0.8418  F1 0.9141
+ep 08 loss 0.4031  val IoU 0.8325  F1 0.9086
+ep 09 loss 0.3963  val IoU 0.8480  F1 0.9177
+ep 10 loss 0.3956  val IoU 0.8529  F1 0.9206
+ep 11 loss 0.3711  val IoU 0.8531  F1 0.9207
+ep 12 loss 0.3848  val IoU 0.7697  F1 0.8699
+ep 13 loss 0.3285  val IoU 0.8455  F1 0.9163
+ep 14 loss 0.3180  val IoU 0.8532  F1 0.9208
+ep 15 loss 0.3539  val IoU 0.8623  F1 0.9261
+ep 16 loss 0.3102  val IoU 0.8617  F1 0.9257
+ep 17 loss 0.2770  val IoU 0.8598  F1 0.9246
+ep 18 loss 0.2831  val IoU 0.8540  F1 0.9212
+ep 19 loss 0.2602  val IoU 0.8531  F1 0.9207
+ep 20 loss 0.2442  val IoU 0.8559  F1 0.9223
+ep 21 loss 0.2614  val IoU 0.8614  F1 0.9255
+ep 22 loss 0.2731  val IoU 0.8619  F1 0.9258
+ep 23 loss 0.2596  val IoU 0.8652  F1 0.9277
+ep 24 loss 0.2455  val IoU 0.8636  F1 0.9268
+fold4_dlv3p_vv3 @0.5  val IoU 0.8659  test IoU 0.8188
+fold4_segformer_vv3: train 512  val 128  test 211  device cuda
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+Loading weights: 100%|██████████████████████| 192/192 [00:00<00:00, 9109.90it/s]
+[transformers] SegformerForSemanticSegmentation LOAD REPORT from: nvidia/mit-b1
+Key                                                     | Status     | 
+--------------------------------------------------------+------------+-
+classifier.weight                                       | UNEXPECTED | 
+classifier.bias                                         | UNEXPECTED | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.weight | MISSING    | 
+decode_head.linear_projections.{0, 1, 2, 3}.proj.bias   | MISSING    | 
+decode_head.batch_norm.running_var                      | MISSING    | 
+decode_head.batch_norm.weight                           | MISSING    | 
+decode_head.batch_norm.running_mean                     | MISSING    | 
+decode_head.linear_fuse.weight                          | MISSING    | 
+decode_head.batch_norm.bias                             | MISSING    | 
+decode_head.batch_norm.num_batches_tracked              | MISSING    | 
+decode_head.classifier.weight                           | MISSING    | 
+decode_head.classifier.bias                             | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ep 00 loss 1.4167  val IoU 0.4912  F1 0.6588
+ep 01 loss 1.0834  val IoU 0.7262  F1 0.8414
+ep 02 loss 0.8165  val IoU 0.7403  F1 0.8508
+ep 03 loss 0.6891  val IoU 0.8495  F1 0.9186
+ep 04 loss 0.5381  val IoU 0.8616  F1 0.9257
+ep 05 loss 0.4861  val IoU 0.8586  F1 0.9239
+ep 06 loss 0.4877  val IoU 0.8634  F1 0.9267
+ep 07 loss 0.4325  val IoU 0.8705  F1 0.9308
+ep 08 loss 0.4016  val IoU 0.8662  F1 0.9283
+ep 09 loss 0.3868  val IoU 0.8722  F1 0.9317
+ep 10 loss 0.3679  val IoU 0.8662  F1 0.9283
+ep 11 loss 0.3723  val IoU 0.8588  F1 0.9241
+ep 12 loss 0.3271  val IoU 0.8555  F1 0.9221
+ep 13 loss 0.3585  val IoU 0.8591  F1 0.9242
+ep 14 loss 0.3783  val IoU 0.8551  F1 0.9219
+ep 15 loss 0.3523  val IoU 0.8766  F1 0.9342
+ep 16 loss 0.3507  val IoU 0.8752  F1 0.9334
+ep 17 loss 0.3509  val IoU 0.8675  F1 0.9291
+ep 18 loss 0.3512  val IoU 0.8676  F1 0.9291
+ep 19 loss 0.3583  val IoU 0.8701  F1 0.9305
+ep 20 loss 0.3295  val IoU 0.8665  F1 0.9285
+ep 21 loss 0.3505  val IoU 0.8675  F1 0.9290
+ep 22 loss 0.3188  val IoU 0.8653  F1 0.9278
+ep 23 loss 0.3082  val IoU 0.8668  F1 0.9286
+early stop
+fold4_segformer_vv3 @0.5  val IoU 0.8768  test IoU 0.8230
+
+fold4 vv3  (thresholds/weights chosen on the validation fold, scores on the test fold)
+method              IoU  F1/Dice    Prec  Recall  IoU/tile  IoU<=30%
+unet             0.8279   0.9059  0.8811  0.9320    0.7487    0.8116
+dlv3p            0.8199   0.9010  0.8733  0.9305    0.7378    0.8044
+segformer        0.8242   0.9037  0.8754  0.9338    0.7499    0.8004
+average          0.8290   0.9065  0.8766  0.9385    0.7529    0.8149
+weighted         0.8287   0.9063  0.8769  0.9378    0.7569    0.8125
+weighted+post    0.8287   0.9063  0.8769  0.9378    0.7569    0.8125
+IoU = pooled over pixels; IoU/tile = mean of per-tile IoU; IoU<=30% = pooled, test tiles with <=30% oil only
+weights {'unet': 0.3, 'dlv3p': 0.2, 'segformer': 0.5} | post (0, 0) | IoU 95% CI [0.8121 0.8455]
+4 folds, vv3: mean ± sd across folds (test fold only)
+method                      iou              f1       precision          recall         iou_img        iou_le30
+unet              0.8222±0.024   0.9023±0.015   0.9103±0.021   0.8952±0.029   0.7300±0.013   0.8131±0.014
+dlv3p             0.8302±0.017   0.9071±0.010   0.9129±0.024   0.9023±0.021   0.7239±0.010   0.8079±0.013
+segformer         0.8504±0.017   0.9191±0.010   0.9170±0.025   0.9217±0.010   0.7419±0.006   0.8177±0.012
+average           0.8407±0.016   0.9134±0.009   0.9165±0.024   0.9113±0.022   0.7439±0.006   0.8226±0.009
+weighted          0.8456±0.013   0.9163±0.008   0.9182±0.024   0.9152±0.015   0.7473±0.006   0.8243±0.009
+weighted+post     0.8453±0.014   0.9161±0.008   0.9189±0.025   0.9141±0.016   0.7394±0.013   0.8241±0.009

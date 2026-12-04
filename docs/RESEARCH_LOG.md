@@ -1,0 +1,212 @@
+# Research log: oil-spill segmentation in the Niger Delta (Sentinel-1)
+
+Owner: JJenus · Started 2026-12-02 · Last updated 2026-12-04
+Terms are explained in [GLOSSARY.md](GLOSSARY.md). Charts are not stored in the repo: run `analysis_notebook.ipynb` and it draws them from the results tables.
+
+---
+
+## 1. Summary (read this first)
+
+| Question | Answer so far |
+|---|---|
+| Can three ImageNet-pretrained models segment oil on this data? | Yes. Pooled IoU 0.82–0.85 on tiles from places the model never saw (5-fold spatial CV). |
+| Which model is best? | SegFormer-B1 on pooled IoU (0.852). A weighted fusion of the three is best on the "ordinary tiles" measures (0.827 on ≤30% oil, 0.752 per tile). |
+| Does it hold on new places and new dates? | Bayelsa box hold-out 0.850, Dec 2016 hold-out 0.859 (weighted fusion). Same range as the CV. |
+| What matters? | ImageNet pre-training (+0.041 pooled IoU, better in 5/5 folds). Nothing else tested made a measurable difference. |
+| What can we not claim? | That false alarms are low. There are no oil-free or look-alike tiles, so false-positive behaviour is untested. See §9. |
+| Biggest risk | Label quality and provenance of the dataset (§3.3, §9). |
+
+---
+
+## 2. Objective and scope
+
+Detect and outline oil on Sentinel-1 radar images of the Niger Delta using three segmentation models (U-Net, DeepLabV3+, SegFormer) initialised from ImageNet weights, and compare them fairly. All training runs on Kaggle GPUs. No labels were drawn by us.
+
+Note: objective (a) in the proposal mentions "ground photographs". The data used here is satellite radar only, so that sentence no longer matches the work and should be reworded.
+
+---
+
+## 3. Data
+
+### 3.1 Source and size
+| Item | Value |
+|---|---|
+| Name | NGA-Spill |
+| **Source / licence / who labelled it** | **UNKNOWN. To be filled in.** A web search found nothing. Do not publish results without this. |
+| Pairs | 1058 image + mask (1057 used; `2983_2016_11_18` dropped, under 50% valid pixels) |
+| Tile size | 515 × 515 pixels, 10 m pixels (about 5.1 km square) |
+| Bands | 2 (assumed VV and VH, in dB). The band order is inferred (band 1 is brighter on every tile); the files carry no band names |
+| Mask | 0 = no oil, 1 = oil. No "look-alike" or "land" class |
+| Locations | 486 distinct tile locations on a touching grid; lon 2.7–9.0 °E, lat 3.5–6.3 °N |
+| Dates | 60 dates, 2015-05-28 to 2016-12-31 |
+| Repeat coverage | 287 locations appear once; 12 appear on ≥10 dates; maximum 26 dates |
+| Oil share per tile | mean 8.0%, median 3.5% |
+
+### 3.2 Preprocessing (`prep_cache.py`)
+- Images stored as float16 in one array, so a whole run reads one file.
+- Invalid pixels (nodata) are filled with the tile median and marked 255 in the mask so the loss ignores them. 4 tiles had some invalid pixels.
+- Values clipped to VV (−29.4, −5.2) dB and VH (−38.1, −11.9) dB, and VV−VH (1.4, 18.8) dB, then scaled to 0–1 range per band.
+- Two input modes: `vv3` = VV copied into three channels; `vvvh` = [VV, VH, VV−VH]. Three channels are needed because the pretrained models expect RGB.
+
+### 3.3 Label review (what we saw, what it means)
+- **Some tiles are almost all "oil".** 22 tiles are above 50% oil and 63 above 30%. In the quick-look images these look like large dark-water areas rather than slicks. Tiles above 30% hold 36.5% of all oil pixels; above 50%, 17.6%.
+- **Some slicks are unlabelled** (example `1836_2016_11_13`).
+- **46 tiles have under 0.1% oil**: effectively empty edge slivers.
+- The labels may be threshold-derived (dark pixel = oil). If so, the model may be learning "dark water", not "oil". We cannot rule this out without the source.
+- Consequence: pooled IoU is dominated by a few huge tiles. We therefore always also report the per-tile mean and the ≤30% score.
+
+---
+
+## 4. Evaluation design (leak-free)
+
+Neighbouring tiles and repeat dates of the same place look nearly identical, so a random split would inflate scores. Design in `make_folds.py`:
+
+- A tile location is one unit: all its dates go to the same side.
+- Locations are grouped into 40 spatial blocks (KMeans on coordinates), balanced into 5 folds.
+- A buffer of 7.6 km is left unused between train and test (the script asserts none is closer).
+- Fold k: test = fold k, validation = fold (k+1) mod 5, train = the rest minus the buffer.
+- Extra hold-outs: **bay** (Bayelsa box, lat 4.2–5.4, lon 5.3–6.7; 116 test pairs) and **time** (train ≤ Oct 2016, test Dec 2016; 134 test pairs).
+- Thresholds, fusion weights and post-processing are chosen on the validation fold only; the test fold is scored once.
+
+Known gaps: the same *date* can appear in train and test (different places), 60 of 119 Dec-2016 test tiles also exist earlier in training (so "time" tests time shift only), and the Bayelsa box includes coastal water, so it does not prove performance in swamp/mangrove.
+
+---
+
+## 5. Models
+
+| Model | Library | Encoder | Parameters | Pretrained on |
+|---|---|---|---|---|
+| U-Net | segmentation_models_pytorch | ResNet-34 | 24.4 M | ImageNet |
+| DeepLabV3+ | segmentation_models_pytorch | ResNet-34 | 22.4 M | ImageNet |
+| SegFormer-B1 | HuggingFace `nvidia/mit-b1`, 1 output class | MiT-B1 | 13.7 M | ImageNet |
+
+Each outputs a probability of oil per pixel. The new decoder heads start random; the HF load report listing "MISSING decode_head…" is expected.
+
+**Fusion**: weighted average of the three probability maps; weights from a 0.1-step grid on the validation fold. Horizontal-flip test-time augmentation is used. Tiles are padded 515→544 (reflection) for inference.
+
+---
+
+## 6. Training configuration
+
+| Setting | Value | Why |
+|---|---|---|
+| Epochs / early stop | 25 / patience 8 on validation IoU | |
+| Batch / crop | 8 / 384×384 random crops | memory; crops give more variety |
+| Optimiser | AdamW, lr 3e-4 (SegFormer 1.5e-4), weight decay 1e-4 | |
+| Encoder lr | ×0.3 of the head's | protect pretrained features |
+| Encoder frozen | first 2 epochs | let the random head settle first |
+| Schedule | 100-step warm-up, then cosine decay | |
+| Precision | mixed (fp16) | speed |
+| **Loss** | masked BCE + soft Dice | BCE gives stable gradients; Dice counters the few-oil-pixels imbalance |
+| **Class balance** | half of the crops are forced to contain oil; tiles sampled with weight 1/√(times that location appears); **no** pos_weight | repeated locations would otherwise dominate; forced-oil crops fix the imbalance without distorting probabilities |
+| Augmentation | flips, 90° rotations, brightness offset ±1.5 dB, speckle noise (p = 0.3) | speckle is the main nuisance in radar |
+| Seeds | one per run | see §9 |
+
+Speed: about 12–16 s per epoch once data is read; the first epoch of a session is slow. Six runs took about 36 min.
+
+---
+
+## 7. Results
+
+All scores are on test data only. IoU = overlap measure (higher is better). "Pooled" counts every pixel together; "per tile" averages tile scores; "≤30%" excludes tiles that are mostly oil.
+
+### 7.1 Five-fold spatial CV, mean of the 5 test folds
+| Method | Pooled IoU | IoU per tile | IoU ≤30% oil |
+|---|---|---|---|
+| U-Net | 0.823 | 0.728 | 0.807 |
+| DeepLabV3+ | 0.834 | 0.727 | 0.811 |
+| SegFormer | **0.852** | 0.747 | 0.821 |
+| Average of 3 | 0.844 | 0.748 | 0.825 |
+| Weighted fusion | 0.848 | **0.752** | **0.827** |
+
+Fold-to-fold spread (SD) is about 0.013–0.018. Differences smaller than that are not evidence.
+
+Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
+
+### 7.2 Hold-outs (weighted fusion unless stated)
+| Hold-out | Pooled | Per tile | ≤30% | Note |
+|---|---|---|---|---|
+| Bayelsa box | 0.850 | 0.712 | 0.819 | SegFormer alone 0.852; U-Net alone only 0.764 |
+| Dec 2016 | 0.859 | 0.759 | 0.821 | precision 0.953, recall 0.896 |
+
+### 7.3 Ablations (SegFormer, 5 folds, change vs baseline SegFormer)
+| Change | Pooled IoU | Per tile | ≤30% | Better in folds |
+|---|---|---|---|---|
+| Baseline (VV×3, ImageNet, all tiles) | 0.852 | 0.747 | 0.821 | – |
+| Drop training tiles above 50% oil | 0.852 (−0.000) | 0.748 (+0.001) | 0.821 (−0.001) | 2/5 |
+| Input VV, VH, VV−VH | 0.856 (+0.004) | 0.747 (+0.000) | 0.823 (+0.001) | 4/5 pooled, 2/5 ≤30% |
+| **No ImageNet weights** (random start) | 0.810 (**−0.041**) | 0.692 (**−0.054**) | 0.778 (**−0.043**) | 0/5 |
+
+---
+
+## 8. Findings
+
+1. **Pretraining helps clearly.** Removing ImageNet weights costs 0.04–0.05 IoU in every fold. This is the one effect larger than the noise. It supports the proposal's transfer-learning claim, even though ImageNet is not radar data.
+2. **Fusion's benefit is real but small.** It beats the best single model on ≤30% in 7/7 evaluations and per tile in 6/7, but on pooled IoU only in 5/7 (not fold 2 and Bayelsa). Its main value is robustness, not a higher peak.
+3. **Model ranking changes with the test set.** SegFormer leads in CV and on Bayelsa; U-Net is as good on Dec 2016 but poor on Bayelsa. A single "best model" claim would be fragile.
+4. **Big-oil tiles are not distorting training.** Dropping them changes nothing (−0.0002).
+5. **Adding VH is inconclusive.** +0.004 pooled is well inside the fold spread, and per-tile does not move.
+6. **Post-processing hurts slightly** (per-tile −0.008 on average); dropped from the final method. Fusion weights are stable (SegFormer 0.4–0.6, U-Net 0.1–0.4, DeepLabV3+ 0.2–0.3).
+7. **Per-tile scores are lower than pooled** (0.75 vs 0.85): the models do worse on small slicks. Pooled IoU flatters.
+8. **Training is stable** with the first ~5 epochs doing most of the work; validation IoU fluctuates ±0.02 epoch to epoch on some folds (fold 3 most), so single-epoch picks are noisy.
+
+---
+
+## 9. Limitations and threats to validity
+
+| # | Limitation | Effect | Fix |
+|---|---|---|---|
+| 1 | Dataset source, licence and labelling method unknown | Cannot judge label truth or publish | Find the origin; ask whoever supplied it |
+| 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil | Build negative tiles from the same locations on dates with no reported spill (§11) |
+| 3 | Labels may be threshold-derived | Model may learn "dark = oil"; scores would then mean agreement with a rule | Audit tiles against NOSDRA spill reports / optical imagery |
+| 4 | Large "all dark water" tiles and some unlabelled slicks | Noisy metric on those tiles | Report ≤30% and per-tile (done); audit top 22 tiles |
+| 5 | One seed per setting; 5 folds; no significance tests | Differences under ~0.015 IoU are not reliable | Repeat the final configuration with 3–5 seeds |
+| 6 | Same dates occur in train and test | Slight optimism | Report the time hold-out (done); consider date-grouped folds |
+| 7 | Validation fold is used to pick thresholds, weights, early stop | Mild optimism on test | Acceptable; test fold is untouched |
+| 8 | Band order (VV/VH) is assumed | The `vvvh` result could be mislabelled | Confirm from source metadata |
+| 9 | ImageNet pre-training, not SAR | Likely leaves some accuracy unused | Marine/SAR pretraining (deferred) |
+| 10 | "Bayelsa box" includes coastal water | Not proof for swamp/mangrove | Select inland tiles using a land mask |
+| 11 | Pixel IoU says nothing about *detecting* a spill | Operational usefulness untested | Add detection-level metrics (did we find the slick at all?) |
+
+---
+
+## 10. Decisions taken
+
+- Spatial, buffered folds instead of random splits.
+- Keep all training tiles (cap at 50% oil changes nothing).
+- No `pos_weight`; forced-oil crops + Dice instead.
+- Final method = weighted fusion with weights chosen on validation; **no post-processing**.
+- Default input `vv3` (the `vvvh` gain is not distinguishable from noise).
+- Marine pretraining (Trujillo 40.7 GB, Peruvian) **deferred**: baseline is already strong, and the real gap is false-positive evidence, which more pretraining does not close.
+- Figures are generated at runtime by the notebook, not committed.
+
+---
+
+## 11. Recommended next steps (in order)
+
+1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. Needs the NGA-Spill preprocessing to be reproduced (undocumented, see limitation 1), otherwise the new tiles will not match.
+2. **Audit labels.** Check the 22 tiles above 50% oil and a sample of 20–30 others against NOSDRA reports. Decide whether to relabel or drop.
+3. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
+4. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
+5. Only then consider SAR/marine pretraining.
+
+---
+
+## 12. Experiment register
+
+| Version | Date | What | Status |
+|---|---|---|---|
+| Smoke test | 2026-12-02 | tiny run, check pipeline on GPU | done |
+| Baseline | 2026-12-02/03 | 3 models × 5 folds (vv3) | done, §7.1 |
+| A | 2026-12-03 | hold-outs bay and time, 3 models | done, §7.2 |
+| B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, §7.3 |
+
+Raw Kaggle logs: `results/raw_logs/`. Tidy tables: `results/*.csv` (rebuilt by `analysis/parse_logs.py` or `analysis/load_runs.py`).
+
+### Reproduce
+```
+python make_folds.py ; python prep_cache.py            # once, locally
+# Kaggle: kaggle_runbook.ipynb (training), then analysis_notebook.ipynb (tables and charts)
+python nga_train.py all --exps fold0,fold1,fold2,fold3,fold4   # baseline, all 3 models
+```
+Library versions on Kaggle were not recorded; print `torch`, `segmentation_models_pytorch`, `transformers` versions at the top of the next run and paste them here: **TODO**.
