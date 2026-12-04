@@ -4,7 +4,6 @@ runs/
 *.pt
 *.tif
 manifest.csv
-nga_folds.csv
 .venv/
 __pycache__/
 figures/
