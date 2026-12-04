@@ -32,10 +32,13 @@ Note: objective (a) in the proposal mentions "ground photographs". The data used
 | Item | Value |
 |---|---|
 | Name | NGA-Spill |
-| **Source / licence / who labelled it** | **UNKNOWN. To be filled in.** A web search found nothing. Do not publish results without this. |
+| Source | Zenodo record 20111599, DOI 10.5281/zenodo.20111599 (all versions: 10.5281/zenodo.20111598), published 2026-05-10 |
+| Licence | CC BY 4.0: free to use, **attribution required** (cite the record) |
+| Provenance details | See §3.4. Taken from a colleague-agent's read of the Zenodo/DataCite metadata; **I could not open the record myself, so check it on the Zenodo page before citing** |
+| Labelling method | **Still not documented** (no paper, no working code repository, §3.4) |
 | Pairs | 1058 image + mask (1057 used; `2983_2016_11_18` dropped, under 50% valid pixels) |
 | Tile size | 515 × 515 pixels, 10 m pixels (about 5.1 km square) |
-| Bands | 2 (assumed VV and VH, in dB). The band order is inferred (band 1 is brighter on every tile); the files carry no band names |
+| Bands | 2, VV and VH per the Zenodo description, in dB. Which band is which is still inferred (band 1 is brighter on every tile); the files carry no band names |
 | Mask | 0 = no oil, 1 = oil. No "look-alike" or "land" class |
 | Locations | 486 distinct tile locations on a touching grid; lon 2.7–9.0 °E, lat 3.5–6.3 °N |
 | Dates | 60 dates, 2015-05-28 to 2016-12-31 |
@@ -54,6 +57,13 @@ Note: objective (a) in the proposal mentions "ground photographs". The data used
 - **46 tiles have under 0.1% oil**: effectively empty edge slivers.
 - The labels may be threshold-derived (dark pixel = oil). If so, the model may be learning "dark water", not "oil". We cannot rule this out without the source.
 - Consequence: pooled IoU is dominated by a few huge tiles. We therefore always also report the per-tile mean and the ≤30% score.
+
+### 3.4 Provenance (from the Zenodo record)
+- Title: *NGA-Spill: Sentinel-1 SAR Oil Spill Image Dataset*. Sentinel-1 image/mask patches, Niger Delta, 2015–2016, VV/VH, 10 m, EPSG:32632, binary masks (0/1), described as for deep-learning training.
+- Authors/contributors as listed: Lukumon Olaitan Lateef (data curator), Oualid Yahia, Adenike Akinsemolu, Dalin Jiang, Morgan David Simpson, Sodiq Abayomi Ajadi, Evangelos Spyrakos, Armando Marino, Elizabeth C. Atwood, and Harriet Wilson (project leader). Institutions in the record are mainly University of Stirling (EPOS), with PML, SEPA and others.
+- No linked paper, funding reference or related dataset. The record's code-repository field points to `github.com/Surv-Lukmon/spillsense`, which returns 404 (no public repo).
+- What this settles: who to ask and how to cite. What it does **not** settle: how the masks were made (manual, threshold, or model-assisted), how the images were calibrated and cropped, and which dates were chosen. Those are the questions to send to the data curator.
+- Suggested citation: Lateef, L. O. et al. (2026). *NGA-Spill: Sentinel-1 SAR Oil Spill Image Dataset* (Zenodo). https://doi.org/10.5281/zenodo.20111599. Confirm the exact author order on the record.
 
 ---
 
@@ -156,14 +166,14 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 
 | # | Limitation | Effect | Fix |
 |---|---|---|---|
-| 1 | Dataset source, licence and labelling method unknown | Cannot judge label truth or publish | Find the origin; ask whoever supplied it |
+| 1 | Source and licence now known (§3.4), but labelling method and preprocessing are undocumented | Cannot judge label truth; cannot rebuild matching negative tiles | Email the data curator (ORCID in the record) with the specific questions in §3.4 |
 | 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil | Build negative tiles from the same locations on dates with no reported spill (§11) |
 | 3 | Labels may be threshold-derived | Model may learn "dark = oil"; scores would then mean agreement with a rule | Audit tiles against NOSDRA spill reports / optical imagery |
 | 4 | Large "all dark water" tiles and some unlabelled slicks | Noisy metric on those tiles | Report ≤30% and per-tile (done); audit top 22 tiles |
 | 5 | One seed per setting; 5 folds; no significance tests | Differences under ~0.015 IoU are not reliable | Repeat the final configuration with 3–5 seeds |
 | 6 | Same dates occur in train and test | Slight optimism | Report the time hold-out (done); consider date-grouped folds |
 | 7 | Validation fold is used to pick thresholds, weights, early stop | Mild optimism on test | Acceptable; test fold is untouched |
-| 8 | Band order (VV/VH) is assumed | The `vvvh` result could be mislabelled | Confirm from source metadata |
+| 8 | Band order is inferred (record says VV/VH, not which is band 1) | The `vvvh` result could be mislabelled | Confirm with the curator |
 | 9 | ImageNet pre-training, not SAR | Likely leaves some accuracy unused | Marine/SAR pretraining (deferred) |
 | 10 | "Bayelsa box" includes coastal water | Not proof for swamp/mangrove | Select inland tiles using a land mask |
 | 11 | Pixel IoU says nothing about *detecting* a spill | Operational usefulness untested | Add detection-level metrics (did we find the slick at all?) |
@@ -184,11 +194,12 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 
 ## 11. Recommended next steps (in order)
 
-1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. Needs the NGA-Spill preprocessing to be reproduced (undocumented, see limitation 1), otherwise the new tiles will not match.
-2. **Audit labels.** Check the 22 tiles above 50% oil and a sample of 20–30 others against NOSDRA reports. Decide whether to relabel or drop.
-3. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
-4. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
-5. Only then consider SAR/marine pretraining.
+1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. Needs the NGA-Spill preprocessing to be reproduced (undocumented, see limitation 1), otherwise the new tiles will not match. Ask the curator first; the authors may already hold oil-free patches.
+2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). Questions: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
+3. **Audit labels.** Check the 22 tiles above 50% oil and a sample of 20–30 others against NOSDRA reports. Decide whether to relabel or drop.
+4. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
+5. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
+6. Only then consider SAR/marine pretraining.
 
 ---
 
@@ -201,10 +212,12 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 | A | 2026-12-03 | hold-outs bay and time, 3 models | done, §7.2 |
 | B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, §7.3 |
 
-Raw Kaggle logs: `results/raw_logs/`. Tidy tables: `results/*.csv` (rebuilt by `analysis/parse_logs.py` or `analysis/load_runs.py`).
+Raw Kaggle logs: `results/raw_logs/`. Files pulled from Kaggle: `results/pulled/`. Tidy tables: `results/*.csv`, rebuilt by `pull_results.py` (or by the notebook).
 
 ### Reproduce
 ```
+uv run --with kaggle --with pandas python pull_results.py <owner>/<notebook-slug>   # fetch new results
+uv run --with jupyter --with pandas --with matplotlib --with numpy jupyter lab      # open analysis_notebook.ipynb
 python make_folds.py ; python prep_cache.py            # once, locally
 # Kaggle: kaggle_runbook.ipynb (training), then analysis_notebook.ipynb (tables and charts)
 python nga_train.py all --exps fold0,fold1,fold2,fold3,fold4   # baseline, all 3 models

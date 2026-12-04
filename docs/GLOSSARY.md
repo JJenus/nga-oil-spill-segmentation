@@ -17,7 +17,9 @@ Plain-language meanings of every term in this project, grouped by topic.
 - **GeoTIFF**: an image file that also stores map location.
 
 ## Data
-- **NGA-Spill**: the 1058-pair Niger Delta dataset we use (source unknown).
+- **NGA-Spill**: the 1058-pair Niger Delta dataset we use (Zenodo, DOI 10.5281/zenodo.20111599, CC BY 4.0).
+- **Zenodo / DOI**: a free research-data archive and the permanent identifier it gives each record, used for citing.
+- **CC BY 4.0**: licence allowing any use, including adapting, provided the creators are credited.
 - **Tile**: one 515 × 515 image (about 5 km square).
 - **Mask / label**: an image of the same size where each pixel says oil (1) or not (0).
 - **Pair**: an image with its mask.

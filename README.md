@@ -209,3 +209,12 @@ Outputs per run in `runs/<exp>_<model>_<input><tag>/`: `best.pt`, `log.csv`, `va
 - [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md): data, method, results, limitations, next steps
 - [docs/GLOSSARY.md](docs/GLOSSARY.md): every term explained
 - `analysis_notebook.ipynb`: rebuilds the tables and draws all charts at runtime (no images are stored in the repo)
+
+## Pulling results from Kaggle
+```
+uv run --with kaggle --with pandas python pull_results.py <owner>/<notebook-slug> [--version N]
+```
+Fetches only the small result files into `results/pulled/` and rebuilds `results/*.csv`. Needs a Kaggle API token (`~/.kaggle/kaggle.json`). `--from-dir` works with a folder downloaded by hand.
+
+## Data source
+NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when using results. Details and open questions: docs/RESEARCH_LOG.md section 3.4.
