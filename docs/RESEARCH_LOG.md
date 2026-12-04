@@ -13,8 +13,8 @@ Terms are explained in [GLOSSARY.md](GLOSSARY.md). Charts are not stored in the 
 | Which model is best? | SegFormer-B1 on pooled IoU (0.852). A weighted fusion of the three is best on the "ordinary tiles" measures (0.827 on ≤30% oil, 0.752 per tile). |
 | Does it hold on new places and new dates? | Bayelsa box hold-out 0.850, Dec 2016 hold-out 0.859 (weighted fusion). Same range as the CV. |
 | What matters? | ImageNet pre-training (+0.041 pooled IoU, better in 5/5 folds). Nothing else tested made a measurable difference. |
-| What can we not claim? | That false alarms are low. There are no oil-free or look-alike tiles, so false-positive behaviour is untested. See §9. |
-| Biggest risk | Label quality and provenance of the dataset (§3.3, §9). |
+| What can we not claim? | That false alarms are low. There are no oil-free or look-alike tiles, so false-positive behaviour is untested. See 9. |
+| Biggest risk | Label quality and provenance of the dataset (3.3, 9). |
 
 ---
 
@@ -34,8 +34,8 @@ Note: objective (a) in the proposal mentions "ground photographs". The data used
 | Name | NGA-Spill |
 | Source | Zenodo record 20111599, DOI 10.5281/zenodo.20111599 (all versions: 10.5281/zenodo.20111598), published 2026-05-10 |
 | Licence | CC BY 4.0: free to use, **attribution required** (cite the record) |
-| Provenance details | See §3.4. Taken from a colleague-agent's read of the Zenodo/DataCite metadata; **I could not open the record myself, so check it on the Zenodo page before citing** |
-| Labelling method | **Still not documented** (no paper, no working code repository, §3.4) |
+| Provenance details | See 3.4. Taken from a colleague-agent's read of the Zenodo/DataCite metadata; **I could not open the record myself, so check it on the Zenodo page before citing** |
+| Labelling method | **Still not documented** (no paper, no working code repository, 3.4) |
 | Pairs | 1058 image + mask (1057 used; `2983_2016_11_18` dropped, under 50% valid pixels) |
 | Tile size | 515 × 515 pixels, 10 m pixels (about 5.1 km square) |
 | Bands | 2, VV and VH per the Zenodo description, in dB. Which band is which is still inferred (band 1 is brighter on every tile); the files carry no band names |
@@ -110,7 +110,7 @@ Each outputs a probability of oil per pixel. The new decoder heads start random;
 | **Loss** | masked BCE + soft Dice | BCE gives stable gradients; Dice counters the few-oil-pixels imbalance |
 | **Class balance** | half of the crops are forced to contain oil; tiles sampled with weight 1/√(times that location appears); **no** pos_weight | repeated locations would otherwise dominate; forced-oil crops fix the imbalance without distorting probabilities |
 | Augmentation | flips, 90° rotations, brightness offset ±1.5 dB, speckle noise (p = 0.3) | speckle is the main nuisance in radar |
-| Seeds | one per run | see §9 |
+| Seeds | one per run | see 9 |
 
 Speed: about 12–16 s per epoch once data is read; the first epoch of a session is slow. Six runs took about 36 min.
 
@@ -166,8 +166,8 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 
 | # | Limitation | Effect | Fix |
 |---|---|---|---|
-| 1 | Source and licence now known (§3.4), but labelling method and preprocessing are undocumented | Cannot judge label truth; cannot rebuild matching negative tiles | Email the data curator (ORCID in the record) with the specific questions in §3.4 |
-| 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil | Build negative tiles from the same locations on dates with no reported spill (§11) |
+| 1 | Source and licence now known (3.4), but labelling method and preprocessing are undocumented | Cannot judge label truth; cannot rebuild matching negative tiles | Email the data curator (ORCID in the record) with the specific questions in 3.4 |
+| 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil | Build negative tiles from the same locations on dates with no reported spill (11) |
 | 3 | Labels may be threshold-derived | Model may learn "dark = oil"; scores would then mean agreement with a rule | Audit tiles against NOSDRA spill reports / optical imagery |
 | 4 | Large "all dark water" tiles and some unlabelled slicks | Noisy metric on those tiles | Report ≤30% and per-tile (done); audit top 22 tiles |
 | 5 | One seed per setting; 5 folds; no significance tests | Differences under ~0.015 IoU are not reliable | Repeat the final configuration with 3–5 seeds |
@@ -208,9 +208,9 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 | Version | Date | What | Status |
 |---|---|---|---|
 | Smoke test | 2026-12-02 | tiny run, check pipeline on GPU | done |
-| Baseline | 2026-12-02/03 | 3 models × 5 folds (vv3) | done, §7.1 |
-| A | 2026-12-03 | hold-outs bay and time, 3 models | done, §7.2 |
-| B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, §7.3 |
+| Baseline | 2026-12-02/03 | 3 models × 5 folds (vv3) | done, 7.1 |
+| A | 2026-12-03 | hold-outs bay and time, 3 models | done, 7.2 |
+| B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, 7.3 |
 
 Raw Kaggle logs: `results/raw_logs/`. Files pulled from Kaggle: `results/pulled/`. Tidy tables: `results/*.csv`, rebuilt by `pull_results.py` (or by the notebook).
 

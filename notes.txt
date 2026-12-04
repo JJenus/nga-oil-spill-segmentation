@@ -2,3 +2,10 @@ Add sample spill image data at the top.
 IoU important for discussion
 weighted and weighted post are the best. and competing.
 able to explain weigthed and weigthed + post. must be defined when tabulated, topic should reflect.
+
+
+uv run --with kaggle --with pandas python pull_results.py jjenus/nga-oil-spill-segmentation-experiments   # fetch new results
+uv run --with jupyter --with pandas --with matplotlib --with numpy jupyter lab      # open analysis_notebook.ipynb
+python make_folds.py ; python prep_cache.py            # once, locally
+# Kaggle: kaggle_runbook.ipynb (training), then analysis_notebook.ipynb (tables and charts)
+python nga_train.py all --exps fold0,fold1,fold2,fold3,fold4   # baseline, all 3 models

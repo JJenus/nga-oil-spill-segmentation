@@ -1,0 +1,45 @@
+{
+ "best_val_iou": 0.8274111386096873,
+ "at_0p5": {
+  "val": {
+   "iou": 0.8272800993974292,
+   "f1": 0.9054770526644889,
+   "precision": 0.8758615411553387,
+   "recall": 0.9371654330349918
+  },
+  "test": {
+   "iou": 0.8566256087848806,
+   "f1": 0.9227768966792638,
+   "precision": 0.9155984414408772,
+   "recall": 0.930068802128769
+  }
+ },
+ "args": {
+  "cmd": "all",
+  "data": "/kaggle/input/datasets/jjenus/nga-cache",
+  "out": "/kaggle/working/runs",
+  "input": "vv3",
+  "tag": "_cap50",
+  "encoder": "resnet34",
+  "segformer": "nvidia/mit-b1",
+  "pretrained": 1,
+  "init": null,
+  "epochs": 25,
+  "bs": 8,
+  "crop": 384,
+  "lr": null,
+  "enc_mult": 0.3,
+  "freeze_epochs": 2,
+  "patience": 8,
+  "workers": 2,
+  "db_off": 1.5,
+  "speckle": 0.3,
+  "tta": 1,
+  "seed": 0,
+  "max_train_oil": 0.5,
+  "exps": "fold0,fold1,fold2,fold3,fold4",
+  "models": "segformer",
+  "exp": "fold3",
+  "model": "segformer"
+ }
+}
