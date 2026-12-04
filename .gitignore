@@ -1,0 +1,13 @@
+NGA-Spill/
+
+cache/
+runs/
+*.npy
+*.pt
+*.tif
+manifest.csv
+.venv/
+__pycache__/
+figures/
+
+notes.txt
