@@ -1,6 +1,6 @@
 # Research log: oil-spill segmentation in the Niger Delta (Sentinel-1)
 
-Owner: JJenus · Started 2026-12-02 · Last updated 2026-12-04
+Last updated 2026-12-04
 Terms are explained in [GLOSSARY.md](GLOSSARY.md). Charts are not stored in the repo: run `analysis_notebook.ipynb` and it draws them from the results tables.
 
 ---
