@@ -160,6 +160,14 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 7. **Per-tile scores are lower than pooled** (0.75 vs 0.85): the models do worse on small slicks. Pooled IoU flatters.
 8. **Training is stable** with the first ~5 epochs doing most of the work; validation IoU fluctuates ±0.02 epoch to epoch on some folds (fold 3 most), so single-epoch picks are noisy.
 
+### 8b. Visual review of the prediction galleries (2026-12-04, Bayelsa box and Dec 2016, weighted fusion)
+Looked at the 6 tiles per experiment in P1 (2 worst, 2 median, 2 best). This is a handful of tiles, so these are leads to check, not conclusions.
+- **Best and median tiles: boundaries match closely**, including thin linear slicks in Dec 2016 (IoU 0.82–0.95). Remaining errors are a thin rim along the edge, which is what label-drawing differences look like.
+- **Several "oil" labels look like dark water, not slicks.** Tile 2686 on 2016-02-16 is labelled 73% oil and the label follows the edge of a large calm/dark area; tile 1577 on 2015-10-07 has a sharp-edged rectangular dark patch labelled as oil. The model reproduces these edges with IoU 0.96–0.97, so on such tiles the score measures "outline the dark region" more than "find oil". This supports limitation 3.
+- **The two worst Bayelsa tiles are one location (2687) on two dates**, both with labels along a dark strip at the image edge next to bright land/vegetation. The model barely predicts it (IoU 0.14 and 0.23). The same shape on dates months apart suggests a permanent dark feature (water body or shoreline) rather than a slick. Needs a check against the other dates of that tile and an optical/NOSDRA check.
+- **Worst Dec-2016 tiles are ambiguity, not blunders.** 1626 (IoU 0.40): the model outlines more of a dark area than the label does. 3207 (IoU 0.42): faint dotted trail where the label itself is sparse.
+- **Reading**: the headline IoU is probably a mix of true slick segmentation (good in Dec 2016) and dark-region delineation (Bayelsa/coastal tiles). Recommended audit list: 2687 (all 7 dates), 2686_2016_02_16, 1577_2015_10_07, 1626_2016_12_19, plus the 22 tiles above 50% oil.
+
 ---
 
 ## 9. Limitations and threats to validity
