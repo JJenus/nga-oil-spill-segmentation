@@ -172,6 +172,17 @@ def run_dir(a):
     return Path(a.out) / f"{a.exp}_{a.model}_{a.input}{a.tag}"
 
 
+def env_info():
+    """Versions that can change results; printed at the start of every run and saved in done.json."""
+    import platform, importlib
+    d = dict(python=platform.python_version(), torch=torch.__version__, numpy=np.__version__, pandas=pd.__version__, cuda=torch.version.cuda,
+             gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu")
+    for k, mod in (("segmentation_models_pytorch", "segmentation_models_pytorch"), ("transformers", "transformers"), ("timm", "timm")):
+        try: d[k] = importlib.import_module(mod).__version__
+        except Exception: d[k] = None
+    return d
+
+
 def train(a):
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cuda = dev.type == "cuda"
@@ -184,6 +195,7 @@ def train(a):
     tr, va, te = sp["train"], sp["val"], sp["test"]
     tr = tr[meta.oil_frac.values[tr] <= a.max_train_oil]        # optional: drop tiles that are mostly "oil"
     print(f"{run.name}: train {len(tr)}  val {len(va)}  test {len(te)}  device {dev}", flush=True)
+    ENV = env_info(); print("env", ENV, flush=True)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
 
     tiles = meta.tile.values[tr]
@@ -238,7 +250,7 @@ def train(a):
         q = predict(model, imgs, idx, stats, a.input, dev, tta=bool(a.tta))
         np.save(run / f"{name}_probs.npy", q); np.save(run / f"{name}_idx.npy", idx)
         res[name] = scores(*confusion(q, np.asarray(msks[idx]), 128))
-    (run / "done.json").write_text(json.dumps(dict(best_val_iou=best, at_0p5=res, n_train=len(tr), n_val=len(va), n_test=len(te), args=vars(a)), indent=1, default=str))
+    (run / "done.json").write_text(json.dumps(dict(best_val_iou=best, at_0p5=res, n_train=len(tr), n_val=len(va), n_test=len(te), env=ENV, args=vars(a)), indent=1, default=str))
     print(f"{run.name} @0.5  val IoU {res['val']['iou']:.4f}  test IoU {res['test']['iou']:.4f}", flush=True)
     del model, opt
     if cuda:

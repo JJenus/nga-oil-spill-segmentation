@@ -1,7 +1,7 @@
 # Research log: oil-spill segmentation in the Niger Delta (Sentinel-1)
 
 Last updated 2026-12-04
-Terms are explained in [GLOSSARY.md](GLOSSARY.md). Charts are not stored in the repo: run `analysis_notebook.ipynb` and it draws them from the results tables.
+Terms are explained in [GLOSSARY.md](GLOSSARY.md). How to read each chart: §13. Charts are not stored in the repo: run `analysis_notebook.ipynb` and it draws them from the results tables.
 
 ---
 
@@ -222,4 +222,64 @@ python make_folds.py ; python prep_cache.py            # once, locally
 # Kaggle: kaggle_runbook.ipynb (training), then analysis_notebook.ipynb (tables and charts)
 python nga_train.py all --exps fold0,fold1,fold2,fold3,fold4   # baseline, all 3 models
 ```
-Library versions on Kaggle were not recorded; print `torch`, `segmentation_models_pytorch`, `transformers` versions at the top of the next run and paste them here: **TODO**.
+Library versions matter because Kaggle updates its software image over time, so the same code can behave slightly differently later. The runs above did not record them (unknown, cannot be recovered). From the next run on, `nga_train.py` prints them and saves them in each run's `done.json` (`env`: Python, torch, CUDA, GPU, segmentation_models_pytorch, transformers, timm, numpy, pandas). Nothing needs pasting by hand.
+
+
+---
+
+## 13. Chart guide: what each chart shows and how to judge it
+
+The notebook draws these. "Good / worrying" rows are my rules of thumb for this project, not published benchmarks. Judge changes against the fold-to-fold spread (SD ≈ 0.013–0.018 pooled IoU): a difference smaller than that is noise.
+
+### Results charts (need only the tables)
+
+**01 Dataset overview** (4 panels). *Map*: where tiles are; dot size = number of dates; the box marks Bayelsa. *Oil share per tile*: histogram on a log axis with 30% and 50% lines. *Tiles vs oil pixels*: for each oil-share band, the share of tiles and the share of all oil pixels. *Pairs per month*: when images were taken.
+Reads as: most tiles hold little oil, but the few mostly-oil tiles carry a large slice of the oil pixels (tiles above 30% oil are about 6% of tiles but 36.5% of oil pixels), and Nov–Dec 2016 holds 34% of all pairs. Worrying if: one place or month dominates (the time hold-out then says little).
+
+**02 Experiment splits.** One bar per experiment: train, validation, test, and unused buffer counts. Shows that the buffer is a real cost (tiles thrown away to prevent leakage) and that sizes differ by fold (test 210–212 per fold, 116 Bayelsa, 134 Dec 2016). Good: test sets of similar size; train much larger than validation.
+
+**03 Model comparison.** Three panels (pooled IoU, per-tile IoU, IoU on ≤30% tiles). Each dot is one test fold, the bar is the mean, and the number is the mean. Good: a model whose dots sit higher *and* tighter. Worrying: wide vertical spread (the model is unstable across places), or a ranking that flips between panels (it depends on the measure). Here SegFormer is best pooled, fusion best on the other two.
+
+**04 Large-tile check.** For each experiment: black dot = pooled IoU, hollow dot = pooled IoU without mostly-oil tiles, grey square = per-tile mean; the number is the gap. Good: small gap (0.02–0.04, as here), meaning the big tiles lift the score only a little. Worrying: a gap above ~0.08, or the grey square far below the others (the model is good on big oil areas and weak on small slicks; here per-tile ≈ 0.75 versus pooled ≈ 0.85 shows this partly).
+
+**05 Fusion margin.** Weighted fusion minus the best single model, per experiment and measure. Above zero = fusion helps. Good: mostly positive bars. Here: ≤30% better in 7/7, per tile in 6/7, pooled in 5/7, and gains are small (a few thousandths), so fusion is a robustness gain, not a big one.
+
+**06 Generalisation.** Five-fold mean (line = range over folds) next to the Bayelsa-box and Dec-2016 hold-outs, pooled and ≤30%. Good: hold-out dots inside or near the CV range. Worrying: a hold-out far below the CV range. Here they match, except U-Net on Bayelsa (0.764 vs 0.823 mean), which shows one model failing on a new area while the others do not.
+
+**07 Training curves.** Validation IoU per epoch for each model and experiment; the circle marks the saved best epoch. Good: a rise that flattens, circle near the end, models close together. Worrying: strong zig-zag (unstable training; fold 3 is the worst here), circle very early followed by decline (overfitting), or a curve still rising at epoch 25 (needs more epochs).
+
+**08 Precision vs recall.** Each dot is one model on one test set; the dashed diagonal means precision = recall. Above the line: it misses oil more than it over-calls (cautious); below: it over-calls. Good: dots in the top-right, close to the line. Here all sit between 0.81 and 0.96 on both, most above 0.88; the fused model is near the diagonal on every set, with the Dec-2016 set the most cautious (precision 0.95, recall 0.90). Note this only counts pixels inside images that contain oil, so it says nothing about false alarms on oil-free scenes (limitation 2).
+
+**09 Ablations.** SegFormer under four settings, each dot a test fold. Good: dots overlapping the baseline means "no effect". Only "no ImageNet weights" is clearly lower. A real improvement would need the whole cloud above the baseline cloud, in most folds.
+
+### Prediction charts (need the saved predictions, see §14)
+
+**P1 Gallery.** Worst, median and best tiles (among tiles with ≥0.5% oil). Columns: radar image, label outline (orange), prediction outline (aqua), error map: grey = correct, orange = false alarm, blue = missed oil. This is the chart for *looking*: do the "worst" tiles fail because the model is wrong, or because the label is (unlabelled slick, label covering plain dark water)? If the worst cases are mostly label problems, the real accuracy is higher than the IoU says.
+
+**P2 IoU vs oil share.** One dot per test tile. Good: a flat cloud near the top. Expected: low IoU for tiny slicks (left side), higher for large ones. A cluster of near-zero dots on tiles with substantial oil means total misses and deserves a gallery look.
+
+**P3 Threshold sweep.** Pooled IoU as the probability cut-off moves from 0 to 1. Good: a wide flat top around the chosen threshold (dashed line), meaning the result does not hinge on the exact cut-off. Worrying: a sharp peak, or the dashed line far from the peak (threshold picked on validation does not transfer).
+
+**P4 IoU by spill size.** Pooled IoU for tiles grouped by oil share, with tile counts. Shows where the score comes from. Expected: lowest for ≤1%. Worrying: bars with tiny counts (n < 10) read as noise.
+
+### Quick reference
+| Measure | Looks good | Treat with caution |
+|---|---|---|
+| Pooled IoU (here 0.85) | above ~0.80 *and* close to ≤30% score | far above per-tile IoU (big tiles carry it) |
+| IoU per tile (here 0.75) | within ~0.10 of pooled | much lower: small slicks missed |
+| Precision and recall | both ≥ 0.9, within ~0.05 of each other | one high, one low: set threshold or class balance |
+| Fold spread (SD) | ≤ 0.02 | > 0.03: unstable across places |
+| Fusion vs best single | positive in most experiments | negative in most: not worth the extra cost |
+
+---
+
+## 14. Getting the prediction charts
+
+The prediction charts need two things that the normal pull does not fetch.
+
+1. **Saved predictions from Kaggle.** Every run already writes `test_probs.npy` and `test_idx.npy` into `runs/<exp>_<model>_<input>/`. Fetch them with
+   `uv run --with kaggle --with pandas python pull_results.py <owner>/<slug> --version N --predictions`.
+   They are stored in `results/pulled_heavy/` (about 30–60 MB per model, not in git). Choose a notebook version that has all three models for the experiment you want: Version A holds `bay` and `time` for the three models. The baseline five folds live in the earlier session's version. Version B has SegFormer only, and its settings are named `cap50`, `vvvh`, `scratch`, so it gives no fused `vv3` charts.
+2. **The data cache** made by `prep_cache.py` (`nga_images.npy`, `nga_masks.npy`, `nga_meta.csv`, `nga_stats.json`). It stays on your machine; set `CACHE_DIR` in the last notebook cell if it is not found automatically.
+
+Then run the last notebook cell: it draws P1–P4 for every experiment found. It was tested on synthetic data only; on real data please look at P1 first.

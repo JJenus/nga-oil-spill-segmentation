@@ -95,7 +95,7 @@ def fig_dataset(d, out):
 def fig_design(runs, out):
     r = runs[runs.variant == "vv3"].groupby("exp").first().reindex(EXPS)
     used = 1057
-    parts = pd.DataFrame({"Train": r.n_train, "Validation": r.n_val, "Test": r.n_test}); parts["Buffer (unused)"] = used - parts.sum(1)
+    parts = pd.DataFrame({"Train": r.n_train, "Validation": r.n_val, "Test": r.n_test}); parts["Buffer (unused)"] = used - parts.sum(axis=1)
     cols = [BLUE, ORANGE, AQUA, "#d9d9d9"]
     fig, a = plt.subplots(figsize=(10.5, 4.6)); fig.subplots_adjust(top=0.80, left=0.12)
     title(fig, "How each experiment splits the data", "Counts of image–mask pairs; a ring of unused tiles keeps test and training tiles apart")
@@ -251,7 +251,7 @@ def run_predictions(a):
     # P1 gallery: worst, median, best (among tiles with >=0.5% oil so the score means something)
     ok = np.where(oil >= 0.005)[0]; o = ok[np.argsort(iou[ok])]; n = len(o)
     pick = list(o[:2]) + list(o[n // 2 - 1: n // 2 + 1]) + list(o[-2:]); tags = ["worst"] * 2 + ["median"] * 2 + ["best"] * 2
-    fig, ax = plt.subplots(len(pick), 4, figsize=(11.5, 2.9 * len(pick))); fig.subplots_adjust(top=0.93, hspace=0.12, wspace=0.04)
+    fig, ax = plt.subplots(len(pick), 4, figsize=(11.5, 2.9 * len(pick))); fig.subplots_adjust(top=0.905, hspace=0.16, wspace=0.04)
     title(fig, f"Predictions on {EXP_NAME.get(a.exp, a.exp)} test tiles (weighted fusion)", "Orange outline = label, aqua outline = prediction. Error map: grey = correct oil, orange = false alarm, blue = missed oil", y=0.995)
     for r, (i, tg) in enumerate(zip(pick, tags)):
         v = np.clip((np.asarray(imgs[idx[i], 0], dtype=np.float32) - lo) / (hi - lo), 0, 1); gi, pi = g[i], pred[i]
@@ -264,7 +264,7 @@ def run_predictions(a):
             if c == 2: axx.contour(pi, [0.5], colors=AQUA, linewidths=1.0)
             if c == 3: axx.imshow(err)
         ax[r, 0].set_title(f"{meta.id[idx[i]]}  ·  {tg}  ·  IoU {iou[i]:.2f}  ·  oil {oil[i]:.1%}", loc="left", fontsize=8.5, color=INK)
-    for c, t_ in enumerate(["VV (dB, clipped)", "Label", "Prediction", "Errors"]): ax[0, c].text(0.5, 1.25, t_, transform=ax[0, c].transAxes, ha="center", fontsize=9, color=SUB)
+    for c, t_ in enumerate(["VV (dB, clipped)", "Label", "Prediction", "Errors"]): ax[0, c].text(0.5, 1.2, t_, transform=ax[0, c].transAxes, ha="center", fontsize=9, color=SUB)
     save(fig, out, f"P1_gallery_{a.exp}.png")
     # P2 per-tile IoU vs oil share
     fig, ax2 = plt.subplots(figsize=(8, 5.2)); fig.subplots_adjust(top=0.84)
@@ -282,7 +282,7 @@ def run_predictions(a):
         return out_
     for m in ms: ax3.plot(ths / 255, sweep(P[m]), color=COL[m], lw=1.6, label=NAME[m])
     ax3.plot(ths / 255, sweep(q), color=INK, lw=2, label="Weighted fusion"); ax3.axvline(t / 255, color=INK, lw=0.9, ls=(0, (4, 3)))
-    ax3.set_xlabel("Probability threshold"); ax3.set_ylabel("Pooled IoU"); ax3.legend(frameon=False, loc="lower center", ncol=2); style(ax3)
+    ax3.set_xlabel("Probability threshold"); ax3.set_ylabel("Pooled IoU"); ax3.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5)); fig.subplots_adjust(right=0.78); style(ax3)
     save(fig, out, f"P3_threshold_sweep_{a.exp}.png")
     # P4 IoU by spill-size bin
     edges = [0, .01, .05, .15, .30, 1.0001]; labs = ["≤1%", "1–5%", "5–15%", "15–30%", ">30%"]; b = np.digitize(oil, edges[1:-1])
