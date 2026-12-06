@@ -218,3 +218,8 @@ Fetches only the small result files into `results/pulled/` and rebuilds `results
 
 ## Data source
 NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when using results. Details and open questions: docs/RESEARCH_LOG.md section 3.4.
+
+## Label audit and robustness
+- `python analysis/audit_candidates.py nga_folds.csv` -> `results/label_audit_candidates.csv` (pairs whose labels deserve a look)
+- `python analysis/rescore.py --cache <cache> --runs results/pulled_heavy/<label> --exp bay` re-scores without doubtful tiles (needs `pull_results.py --predictions`)
+- Both also run from `analysis_notebook.ipynb`.

@@ -168,6 +168,22 @@ Looked at the 6 tiles per experiment in P1 (2 worst, 2 median, 2 best). This is 
 - **Worst Dec-2016 tiles are ambiguity, not blunders.** 1626 (IoU 0.40): the model outlines more of a dark area than the label does. 3207 (IoU 0.42): faint dotted trail where the label itself is sparse.
 - **Reading**: the headline IoU is probably a mix of true slick segmentation (good in Dec 2016) and dark-region delineation (Bayelsa/coastal tiles). Recommended audit list: 2687 (all 7 dates), 2686_2016_02_16, 1577_2015_10_07, 1626_2016_12_19, plus the 22 tiles above 50% oil.
 
+### 8c. Label-audit candidates from the data alone (2026-12-06)
+`analysis/audit_candidates.py` flags pairs with a reason to be looked at (it uses only `nga_folds.csv`; no images). Output: `results/label_audit_candidates.csv`.
+| Flag | Rule | Pairs |
+|---|---|---|
+| big_oil | more than 50% labelled oil | 22 |
+| dark_scene | whole image among the darkest 10% (mean VV ≤ −21.1 dB) and ≥20% labelled oil | 55 |
+| persistent | location seen on ≥4 dates and every date has ≥2% oil | 48 |
+| seen | spotted by eye in the galleries (§8b) | 5 |
+In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs hold 38.5% of all labelled oil by share. Tile `2686_2016_02_16` is flagged three ways, which agrees with what the gallery showed.
+- **Oil is concentrated in a few dates.** The 5 dates with the most oil hold 45% of all labelled oil but only 26% of the pairs, and on 2016-01-23 and 2016-12-19 about one tile in five is more than 30% oil. Several neighbouring tiles of one scene being "mostly oil" fits either one very large event or scene-wide dark conditions (calm water). The labels cannot tell these apart; the curator can.
+- **Consequence for validation:** the same date appears in train and test (limitation 6), so date-level dark conditions can leak. A date-grouped fold design would remove it.
+- The heuristics are cheap screens. A flagged pair is not a bad label, and an unflagged pair is not a good one.
+
+### 8d. Robustness re-scoring (tool ready, needs your data)
+`analysis/rescore.py` re-scores the saved predictions with doubtful tiles left out of the *scoring* (tiles above 50% oil, above 30%, audit-flagged) and reports false alarms on tiles with essentially no oil (under 0.1%). It also runs from the last notebook cells. It was tested on synthetic data only; **no real numbers yet** because the predictions and the cache are on your machine. How to read it: if IoU barely moves when the doubtful tiles are removed, the headline is robust; if it falls a lot, those tiles were flattering it. Caveat for the false-alarm figures: most near-empty tiles in this dataset are edge slivers, so a low false-alarm count there is weak evidence and does not replace oil-free scenes (§11).
+
 ---
 
 ## 9. Limitations and threats to validity
@@ -202,9 +218,9 @@ Looked at the 6 tiles per experiment in P1 (2 worst, 2 median, 2 best). This is 
 
 ## 11. Recommended next steps (in order)
 
-1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. Needs the NGA-Spill preprocessing to be reproduced (undocumented, see limitation 1), otherwise the new tiles will not match. Ask the curator first; the authors may already hold oil-free patches.
-2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). Questions: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
-3. **Audit labels.** Check the 22 tiles above 50% oil and a sample of 20–30 others against NOSDRA reports. Decide whether to relabel or drop.
+1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. This cannot be done from the cloud session used so far (no access to the Sentinel-1 archive, no credentials) and needs the NGA-Spill preprocessing to be matched (calibration, speckle filtering, terrain correction, clipping, projection, tiling), which is undocumented (limitation 1). Order of work: get the preprocessing description from the curator, then download from the Copernicus Data Space or ASF (free account), process, run. Meanwhile `rescore.py` gives a weak proxy on near-empty tiles (§8d), and the authors may already hold oil-free patches.
+2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). A draft email is in `docs/EMAIL_TO_CURATOR.md`. Questions: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
+3. **Audit labels.** Start with the 21 pairs carrying two or more flags in `results/label_audit_candidates.csv`, then the rest of the flagged list; check against NOSDRA reports or optical imagery. This needs a person looking at images, so it is not done yet. Decide whether to relabel or drop.
 4. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
 5. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
 6. Only then consider SAR/marine pretraining.
