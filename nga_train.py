@@ -183,6 +183,13 @@ def env_info():
     return d
 
 
+def code_blob_sha1():
+    """Git blob hash of this file. Find the commit with: git log --all --find-object=<hash> -- nga_train.py"""
+    import hashlib
+    b = Path(__file__).read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+
+
 def train(a):
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cuda = dev.type == "cuda"
@@ -195,7 +202,7 @@ def train(a):
     tr, va, te = sp["train"], sp["val"], sp["test"]
     tr = tr[meta.oil_frac.values[tr] <= a.max_train_oil]        # optional: drop tiles that are mostly "oil"
     print(f"{run.name}: train {len(tr)}  val {len(va)}  test {len(te)}  device {dev}", flush=True)
-    ENV = env_info(); print("env", ENV, flush=True)
+    ENV = env_info(); ENV['nga_train_blob_sha1'] = code_blob_sha1(); print("env", ENV, flush=True)
     torch.manual_seed(a.seed); np.random.seed(a.seed)
 
     tiles = meta.tile.values[tr]

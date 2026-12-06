@@ -219,7 +219,7 @@ In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs
 ## 11. Recommended next steps (in order)
 
 1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. This cannot be done from the cloud session used so far (no access to the Sentinel-1 archive, no credentials) and needs the NGA-Spill preprocessing to be matched (calibration, speckle filtering, terrain correction, clipping, projection, tiling), which is undocumented (limitation 1). Order of work: get the preprocessing description from the curator, then download from the Copernicus Data Space or ASF (free account), process, run. Meanwhile `rescore.py` gives a weak proxy on near-empty tiles (§8d), and the authors may already hold oil-free patches.
-2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). A draft email is in `docs/EMAIL_TO_CURATOR.md`. Questions: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
+2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). Not sent yet (no way to email at the moment); the questions are kept here so they can be sent later: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
 3. **Audit labels.** Start with the 21 pairs carrying two or more flags in `results/label_audit_candidates.csv`, then the rest of the flagged list; check against NOSDRA reports or optical imagery. This needs a person looking at images, so it is not done yet. Decide whether to relabel or drop.
 4. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
 5. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
@@ -235,6 +235,8 @@ In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs
 | Baseline | 2026-12-02/03 | 3 models × 5 folds (vv3) | done, 7.1 |
 | A | 2026-12-03 | hold-outs bay and time, 3 models | done, 7.2 |
 | B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, 7.3 |
+
+Code for each run is tagged in git (`kaggle-baseline`, `kaggle-A-holdouts`, `kaggle-B-ablations`; see README). From the next run, `done.json` also stores a fingerprint of `nga_train.py` and the library versions.
 
 Raw Kaggle logs: `results/raw_logs/`. Files pulled from Kaggle: `results/pulled/`. Tidy tables: `results/*.csv`, rebuilt by `pull_results.py` (or by the notebook).
 

@@ -223,3 +223,22 @@ NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when u
 - `python analysis/audit_candidates.py nga_folds.csv` -> `results/label_audit_candidates.csv` (pairs whose labels deserve a look)
 - `python analysis/rescore.py --cache <cache> --runs results/pulled_heavy/<label> --exp bay` re-scores without doubtful tiles (needs `pull_results.py --predictions`)
 - Both also run from `analysis_notebook.ipynb`.
+
+## Code versions of each Kaggle run (git tags)
+| Tag | Commit | What ran |
+|---|---|---|
+| `kaggle-baseline` | 9929bd3 | 3 models x 5 folds (logs in `results/raw_logs/baseline_*.txt`) |
+| `kaggle-A-holdouts` | 0b1e519 | Kaggle version 2: `bay` and `time`, 3 models |
+| `kaggle-B-ablations` | 0b1e519 | SegFormer: `cap50`, `vvvh`, `scratch` (same code as A; only the `RUN` list in the notebook differs) |
+
+```
+git checkout kaggle-A-holdouts      # code exactly as it was for that run
+git checkout main                   # back to the latest
+```
+The tags were set from commit times and the notebook history, not from a record kept by Kaggle, so if you uploaded something different, move a tag with `git tag -f -a <tag> <commit>` and `git push -f origin <tag>`.
+
+**From the next run on**, every `runs/*/done.json` stores `env.nga_train_blob_sha1`, a fingerprint of the `nga_train.py` that ran. Find its commit with
+```
+git log --all --find-object=<hash> -- nga_train.py
+```
+Tag each future Kaggle version when you start it, e.g. `git tag -a kaggle-v5-fold0-env -m "..." && git push origin --tags`.
