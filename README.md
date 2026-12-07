@@ -157,8 +157,8 @@ NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when u
 | Tag | Commit | What ran |
 |---|---|---|
 | `kaggle-baseline` | 9929bd3 | 3 models x 5 folds (logs in `results/raw_logs/baseline_*.txt`) |
-| `kaggle-A-holdouts` | 0b1e519 | Kaggle version 2: `bay` and `time`, 3 models |
-| `kaggle-B-ablations` | 0b1e519 | SegFormer: `cap50`, `vvvh`, `scratch` (same code as A; only the `RUN` list in the notebook differs) |
+| `kaggle-A-holdouts` | 0b1e519 | Kaggle **version 2**: `bay` and `time`, 3 models (version 1 is the automatic run Kaggle starts on import, which fails) |
+| `kaggle-B-ablations` | 0b1e519 | Kaggle **version 3**: SegFormer `cap50`, `vvvh`, `scratch` (same code as A; only the `RUN` list in the notebook differs) |
 
 ```
 git checkout kaggle-A-holdouts      # code exactly as it was for that run
