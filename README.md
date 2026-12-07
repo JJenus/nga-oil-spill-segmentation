@@ -9,8 +9,8 @@ Sentinel-1 oil spill segmentation for Nigerian coastal waters and the Niger Delt
 |---|---|
 | Spatial folds (`make_folds.py`) | Run on the real manifest; leak check passes |
 | Cache prep (`prep_cache.py`) | Run on the real data: 1058 tiles cached (1.4 GB), 1 dropped for missing data (`2983_2016_11_18`), 4 with some invalid pixels |
-| Training, fusion, report (`nga_train.py`) | Tested end to end on synthetic data, on CPU, with random-init weights. Metrics were checked against a brute-force recomputation. **Not yet run on a GPU, with real pretrained weights, or on the real data** |
-| Marine pre-training (stage 1) | Not written yet (see [Roadmap](#roadmap)) |
+| Training, fusion, report (`nga_train.py`) | Run on Kaggle GPUs on the real data: baseline (3 models x 5 folds), hold-outs (`bay`, `time`) and three SegFormer ablations. Results: `docs/RESEARCH_LOG.md` |
+| Marine pre-training (stage 1) | Deferred (see [Roadmap](#roadmap)) |
 
 ## The data (NGA-Spill)
 
@@ -67,88 +67,17 @@ with `--max_train_oil 0.5 --tag _cap50`, which drops training tiles above 50% oi
 
 ## Run book
 
-### 0. Prerequisites
-
-- [uv](https://docs.astral.sh/uv/) locally (nothing is installed globally; `uv run --with ...` uses a throwaway environment).
-- A Kaggle account with GPU and Internet enabled in the notebook (pretrained weights are downloaded at run time).
-- The `manifest.csv` made by the inspection script (columns: `path, date, tile, lon, lat, oil_frac, bands, h, w, nonfinite, ...`).
-
-### 1. Build the folds (local, seconds)
+The complete step-by-step run book (setup, data, cache, Kaggle, training, pulling results, charts, recording a run, versions and
+troubleshooting) is in **[docs/RUNBOOK.md](docs/RUNBOOK.md)**. In short:
 
 ```bash
-uv run --with pandas --with numpy --with scikit-learn python make_folds.py manifest.csv
+uv run --with-requirements requirements-local.txt python make_manifest.py NGA-Spill      # manifest.csv
+uv run --with-requirements requirements-local.txt python make_folds.py manifest.csv      # nga_folds.csv
+uv run --with-requirements requirements-local.txt python prep_cache.py --root . --folds nga_folds.csv --out cache --quicklook
+# upload cache/ as the Kaggle dataset "nga-cache", import kaggle_runbook.ipynb, GPU + Internet on, Save & Run All
+uv run --with-requirements requirements-local.txt python pull_results.py JJenus/nga-oil-spill-segmentation-experiments --version N
+uv run --with-requirements requirements-local.txt jupyter lab                            # analysis_notebook.ipynb, Run All
 ```
-
-Writes `nga_folds.csv` and prints per-fold sizes and role counts. Expect 486 tiles, 1058 pairs, five folds of ~211 pairs, and the line
-`checked: min km between any test and train tile >= buffer for every fold`.
-
-### 2. Build the cache (local, a few minutes, ~4.5 GB read)
-
-Run from the folder that contains `NGA-Spill/` (or pass its path to `--root`):
-
-```bash
-uv run --with rasterio --with numpy --with pandas --with matplotlib python prep_cache.py \
-    --root . --folds nga_folds.csv --out cache --quicklook
-```
-
-Outputs in `cache/`:
-
-| File | Content |
-|---|---|
-| `nga_images.npy` | float16 `(N, 2, 515, 515)`, VV and VH in dB; missing pixels filled with the tile median |
-| `nga_masks.npy` | uint8 `(N, 515, 515)`; 0 no oil, 1 oil, 255 invalid (ignored in loss and metrics) |
-| `nga_meta.csv` | `nga_folds.csv` plus `valid_frac`, `use` (tiles under 50% valid are dropped) |
-| `nga_stats.json` | 0.5/99.5 percentile clip ranges for VV, VH and VV-VH |
-| `ql_high_oil.png`, `ql_tiny_oil.png`, `ql_random.png` | contact sheets, VV with the mask outlined in red |
-
-**Look at the three PNGs before training.** If the large-oil tiles are calm or low-wind water rather than slicks, fix or drop
-those labels first.
-
-### 3. Upload to Kaggle
-
-Copy `nga_train.py` into `cache/`, then create a private Kaggle dataset named `nga-cache` from that folder (about 1.4 GB).
-
-> `kaggle_runbook.ipynb` contains steps 4-6 as ready-to-run cells (Kaggle: File > Import Notebook). It finds the dataset path itself.
-
-### 4. Smoke test on Kaggle
-
-New notebook, accelerator GPU T4, Internet on, add the `nga-cache` dataset as input.
-
-```python
-!pip install -q segmentation-models-pytorch
-!python /kaggle/input/nga-cache/nga_train.py train \
-    --data /kaggle/input/nga-cache --out /kaggle/working/runs --exp fold0 --model unet --epochs 3
-```
-
-You should see per-epoch loss and validation IoU, then `fold0_unet_vv3 @0.5 val IoU ... test IoU ...`. Time this run to estimate the full job.
-
-### 5. Full baseline (3 models x 5 folds)
-
-```python
-!python /kaggle/input/nga-cache/nga_train.py all \
-    --data /kaggle/input/nga-cache --out /kaggle/working/runs
-```
-
-For each fold this trains the three models, fuses them and prints a table, then prints the cross-fold report at the end.
-Finished runs are skipped, so if the session is killed, run the same command again. Download `/kaggle/working/runs`
-(or save the notebook version) before the session ends.
-
-### 6. Ablations and extra experiments
-
-```python
-# VV+VH input instead of VV x3
-!python .../nga_train.py all --data ... --out ... --input vvvh
-# no ImageNet weights (tests the value of pretraining); --tag keeps the runs apart
-!python .../nga_train.py all --data ... --out ... --pretrained 0 --tag _scratch
-# drop mostly-oil training tiles (see Label review)
-!python .../nga_train.py all --data ... --out ... --max_train_oil 0.5 --tag _cap50
-# regional hold-out and time shift
-!python .../nga_train.py all --data ... --out ... --exps bay,time
-# summary of any set
-!python .../nga_train.py report --out /kaggle/working/runs --input vvvh
-```
-
-For a single run: `train --exp fold2 --model segformer`. For one fold's fusion: `fuse --exp fold2`.
 
 ## What the training script does
 
