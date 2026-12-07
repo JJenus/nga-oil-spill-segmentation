@@ -18,7 +18,7 @@ Each step says **What** is done, **Why**, the **Command**, and what to **Expect*
 Library versions change results slightly and can break code, so they are recorded and pinned where possible.
 
 ### 1.1 Local tools (tested)
-Everything in `requirements-local.txt` was exercised by the scripts in this repo.
+Everything in `requirements-local.txt` was exercised by the scripts in this project.
 
 | Tool | Version | Used for |
 |---|---|---|
@@ -62,7 +62,7 @@ Downloaded at run time (Internet must be on): ResNet-34 ImageNet weights for U-N
 ## 2. One-time setup  [local]
 
 1. Install uv: https://docs.astral.sh/uv/
-2. Clone the repo: `git clone https://github.com/JJenus/nga-oil-spill-segmentation && cd nga-oil-spill-segmentation`
+2. Open the project folder (your copy of this code) in a terminal.
 3. Kaggle API token (for pulling results): Kaggle → Settings → API → create a token, then save it as `~/.kaggle/kaggle.json` (`chmod 600`) or set `KAGGLE_API_TOKEN`, following what the Kaggle page shows. Never paste it into chat or commit it.
 4. Test it: `uv run --with-requirements requirements-local.txt kaggle kernels list --mine`
 
@@ -179,9 +179,9 @@ Do not commit `cache/` or `dataset-metadata.json` with your Kaggle username chan
 Edit the `RUN` list in the "Ablations and hold-outs" cell to a tiny job, or run the smoke test from the README (`--epochs 3`, one model). Press Run All and watch for: GPU line printed, versions printed, `fold0_unet_vv3: train 456 val 212 test 210 device cuda`, then per-epoch lines. If this works, the long run will. Epoch time should be about 12–16 s once data is read (the first epoch of a session is slower).
 
 ### 6.3 Which code runs
-Two modes, set by `CODE_TAG` in the first code cell:
-- `CODE_TAG = None` (default): uses `nga_train.py` **inside the dataset**. Copy the current file into the dataset and bump the dataset version whenever the code changes. Easy to forget.
-- `CODE_TAG = 'kaggle-v5-whatever'`: clones that git tag from GitHub (repo is public) and runs exactly that code. Needs Internet on and the tag pushed. **Recommended**, because the tag then identifies the code of the run.
+**What:** the notebook runs the `nga_train.py` that is **inside the Kaggle dataset**. **Why it matters:** if you change the code on your computer and forget to update the dataset, Kaggle silently runs the old file.
+- After every change to `nga_train.py`, copy it into `cache/` and upload a new dataset version: `kaggle datasets version -p cache -m "nga_train: <what changed>" -r zip`.
+- To prove which code ran, read `env.nga_train_blob_sha1` in the run's `done.json` and look it up with `git log --all --find-object=<hash> -- nga_train.py`.
 
 ### 6.4 The real run (a "version")
 1. Set `RUN` in the experiments cell (section 7).
@@ -218,7 +218,7 @@ New experiments: run something **new** with a new `--tag`; never reuse a tag for
 
 ## 8. Pull results  [local]
 
-**What:** download the small result files (and optionally the saved predictions) of a finished Kaggle version into the repo. **Why:** results stay in version control and the analysis is repeatable from files instead of copied terminal text.
+**What:** download the small result files (and optionally the saved predictions) of a finished Kaggle version into the project folder. **Why:** results stay in version control and the analysis is repeatable from files instead of copied terminal text.
 
 After the version finishes (status **Complete**):
 ```bash
@@ -244,9 +244,9 @@ uv run --with-requirements requirements-local.txt python pull_results.py JJenus/
 uv run --with-requirements requirements-local.txt jupyter lab      # open analysis_notebook.ipynb
 ```
 Run the whole notebook (**Run All**), not single cells: later cells depend on earlier ones. It:
-1. finds the repo, `nga_folds.csv`, and the saved results;
+1. finds the project folder, `nga_folds.csv`, and the saved results;
 2. rebuilds the tables;
-3. draws charts 01–09 (nothing is stored in the repo; the notebook draws them every time) and shows them below the cell;
+3. draws charts 01–09 (no images are saved in git; the notebook draws them every time) and shows them below the cell;
 4. draws the prediction charts P1–P4 if predictions were pulled **and** the cache is found. If it prints `skipped. cache found: None`, set `CACHE_DIR = Path('/path/to/cache')` at the top of that cell and run it again;
 5. runs the label audit (`results/label_audit_candidates.csv`) and the re-scoring (`results/rescore_<exp>.csv`).
 
@@ -262,12 +262,11 @@ Every Kaggle version should be traceable. Do this once per version:
 ```bash
 git add results/pulled results/*.csv
 git commit -m "Results: Kaggle v<N> (<what it tested>)"
-git tag -a kaggle-v<N>-<what> -m "Kaggle v<N>: <what>, code as run"      # tag the code that ran (see 6.3)
+git tag -a kaggle-v<N>-<what> -m "Kaggle v<N>: <what>, code as run"      # tag the code that ran
 git push origin main --tags
 ```
 Then add a row to the experiment register in `docs/RESEARCH_LOG.md` §12 (date, what, version number, tag) and copy the environment values into section 1.2 of this file the first time.
 
-**Tag before you run**, not after, if you use `CODE_TAG`: `git tag -a kaggle-v5-… -m "…" && git push origin kaggle-v5-…`.
 
 Tags so far: `kaggle-baseline` → 9929bd3 (earlier notebook), `kaggle-A-holdouts` = Kaggle version 2 and `kaggle-B-ablations` = Kaggle version 3, both → 0b1e519 (see README for how they were derived).
 
@@ -305,7 +304,7 @@ Tags so far: `kaggle-baseline` → 9929bd3 (earlier notebook), `kaggle-A-holdout
 
 **Before a run**
 - [ ] `nga_folds.csv` and the cache are the intended versions; Kaggle dataset version noted
-- [ ] code committed and tagged (`CODE_TAG` set) or copied into the dataset
+- [ ] current `nga_train.py` copied into the Kaggle dataset (new dataset version) and committed
 - [ ] `RUN` list is what you meant; new variants have a new `--tag`
 - [ ] Accelerator GPU, Internet on, dataset attached
 - [ ] interactive smoke test passed
