@@ -1,7 +1,7 @@
 # Research log: oil-spill segmentation in the Niger Delta (Sentinel-1)
 
 Last updated 2026-12-04
-Terms are explained in [GLOSSARY.md](GLOSSARY.md). How to read each chart: §13. Charts are not stored in the repo: run `analysis_notebook.ipynb` and it draws them from the results tables.
+Terms are explained in [GLOSSARY.md](GLOSSARY.md). How to read each chart: §12.
 
 ---
 
@@ -22,7 +22,6 @@ Terms are explained in [GLOSSARY.md](GLOSSARY.md). How to read each chart: §13.
 
 Detect and outline oil on Sentinel-1 radar images of the Niger Delta using three segmentation models (U-Net, DeepLabV3+, SegFormer) initialised from ImageNet weights, and compare them fairly. All training runs on Kaggle GPUs. No labels were drawn by us.
 
-Note: objective (a) in the proposal mentions "ground photographs". The data used here is satellite radar only, so that sentence no longer matches the work and should be reworded.
 
 ---
 
@@ -62,8 +61,8 @@ Note: objective (a) in the proposal mentions "ground photographs". The data used
 - Title: *NGA-Spill: Sentinel-1 SAR Oil Spill Image Dataset*. Sentinel-1 image/mask patches, Niger Delta, 2015–2016, VV/VH, 10 m, EPSG:32632, binary masks (0/1), described as for deep-learning training.
 - Authors/contributors as listed: Lukumon Olaitan Lateef (data curator), Oualid Yahia, Adenike Akinsemolu, Dalin Jiang, Morgan David Simpson, Sodiq Abayomi Ajadi, Evangelos Spyrakos, Armando Marino, Elizabeth C. Atwood, and Harriet Wilson (project leader). Institutions in the record are mainly University of Stirling (EPOS), with PML, SEPA and others.
 - No linked paper, funding reference or related dataset. The record's code-repository field points to `github.com/Surv-Lukmon/spillsense`, which returns 404 (no public repo).
-- What this settles: who to ask and how to cite. What it does **not** settle: how the masks were made (manual, threshold, or model-assisted), how the images were calibrated and cropped, and which dates were chosen. Those are the questions to send to the data curator.
-- Suggested citation: Lateef, L. O. et al. (2026). *NGA-Spill: Sentinel-1 SAR Oil Spill Image Dataset* (Zenodo). https://doi.org/10.5281/zenodo.20111599. Confirm the exact author order on the record.
+- Not documented in the record: how the masks were made (manual, threshold or model-assisted), how the images were calibrated and cropped, and how the dates were chosen.
+- Suggested citation: Lateef, L. O. et al. (2026). *NGA-Spill: Sentinel-1 SAR Oil Spill Image Dataset* (Zenodo). https://doi.org/10.5281/zenodo.20111599.
 
 ---
 
@@ -164,9 +163,9 @@ Pooled IoU per fold, weighted fusion: 0.860, 0.852, 0.838, 0.864, 0.829.
 Looked at the 6 tiles per experiment in P1 (2 worst, 2 median, 2 best). This is a handful of tiles, so these are leads to check, not conclusions.
 - **Best and median tiles: boundaries match closely**, including thin linear slicks in Dec 2016 (IoU 0.82–0.95). Remaining errors are a thin rim along the edge, which is what label-drawing differences look like.
 - **Several "oil" labels look like dark water, not slicks.** Tile 2686 on 2016-02-16 is labelled 73% oil and the label follows the edge of a large calm/dark area; tile 1577 on 2015-10-07 has a sharp-edged rectangular dark patch labelled as oil. The model reproduces these edges with IoU 0.96–0.97, so on such tiles the score measures "outline the dark region" more than "find oil". This supports limitation 3.
-- **The two worst Bayelsa tiles are one location (2687) on two dates**, both with labels along a dark strip at the image edge next to bright land/vegetation. The model barely predicts it (IoU 0.14 and 0.23). The same shape on dates months apart suggests a permanent dark feature (water body or shoreline) rather than a slick. Needs a check against the other dates of that tile and an optical/NOSDRA check.
+- **The two worst Bayelsa tiles are one location (2687) on two dates**, both with labels along a dark strip at the image edge next to bright land/vegetation. The model barely predicts it (IoU 0.14 and 0.23). The same shape on dates months apart suggests a permanent dark feature (water body or shoreline) rather than a slick.
 - **Worst Dec-2016 tiles are ambiguity, not blunders.** 1626 (IoU 0.40): the model outlines more of a dark area than the label does. 3207 (IoU 0.42): faint dotted trail where the label itself is sparse.
-- **Reading**: the headline IoU is probably a mix of true slick segmentation (good in Dec 2016) and dark-region delineation (Bayelsa/coastal tiles). Recommended audit list: 2687 (all 7 dates), 2686_2016_02_16, 1577_2015_10_07, 1626_2016_12_19, plus the 22 tiles above 50% oil.
+- **Reading**: the headline IoU is probably a mix of true slick segmentation (good in Dec 2016) and dark-region delineation (Bayelsa/coastal tiles).
 
 ### 8c. Label-audit candidates from the data alone (2026-12-06)
 `analysis/audit_candidates.py` flags pairs with a reason to be looked at (it uses only `nga_folds.csv`; no images). Output: `results/label_audit_candidates.csv`.
@@ -181,26 +180,24 @@ In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs
 - **Consequence for validation:** the same date appears in train and test (limitation 6), so date-level dark conditions can leak. A date-grouped fold design would remove it.
 - The heuristics are cheap screens. A flagged pair is not a bad label, and an unflagged pair is not a good one.
 
-### 8d. Robustness re-scoring (tool ready, needs your data)
-`analysis/rescore.py` re-scores the saved predictions with doubtful tiles left out of the *scoring* (tiles above 50% oil, above 30%, audit-flagged) and reports false alarms on tiles with essentially no oil (under 0.1%). It also runs from the last notebook cells. It was tested on synthetic data only; **no real numbers yet** because the predictions and the cache are on your machine. How to read it: if IoU barely moves when the doubtful tiles are removed, the headline is robust; if it falls a lot, those tiles were flattering it. Caveat for the false-alarm figures: most near-empty tiles in this dataset are edge slivers, so a low false-alarm count there is weak evidence and does not replace oil-free scenes (§11).
 
 ---
 
 ## 9. Limitations and threats to validity
 
-| # | Limitation | Effect | Fix |
-|---|---|---|---|
-| 1 | Source and licence now known (3.4), but labelling method and preprocessing are undocumented | Cannot judge label truth; cannot rebuild matching negative tiles | Email the data curator (ORCID in the record) with the specific questions in 3.4 |
-| 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil | Build negative tiles from the same locations on dates with no reported spill (11) |
-| 3 | Labels may be threshold-derived | Model may learn "dark = oil"; scores would then mean agreement with a rule | Audit tiles against NOSDRA spill reports / optical imagery |
-| 4 | Large "all dark water" tiles and some unlabelled slicks | Noisy metric on those tiles | Report ≤30% and per-tile (done); audit top 22 tiles |
-| 5 | One seed per setting; 5 folds; no significance tests | Differences under ~0.015 IoU are not reliable | Repeat the final configuration with 3–5 seeds |
-| 6 | Same dates occur in train and test | Slight optimism | Report the time hold-out (done); consider date-grouped folds |
-| 7 | Validation fold is used to pick thresholds, weights, early stop | Mild optimism on test | Acceptable; test fold is untouched |
-| 8 | Band order is inferred (record says VV/VH, not which is band 1) | The `vvvh` result could be mislabelled | Confirm with the curator |
-| 9 | ImageNet pre-training, not SAR | Likely leaves some accuracy unused | Marine/SAR pretraining (deferred) |
-| 10 | "Bayelsa box" includes coastal water | Not proof for swamp/mangrove | Select inland tiles using a land mask |
-| 11 | Pixel IoU says nothing about *detecting* a spill | Operational usefulness untested | Add detection-level metrics (did we find the slick at all?) |
+| # | Limitation | Effect |
+| --- | --- | --- |
+| 1 | Source and licence now known (3.4), but labelling method and preprocessing are undocumented | Cannot judge label truth; cannot rebuild matching negative tiles |
+| 2 | No oil-free or look-alike tiles | False-alarm rate untested; dark water, wind-calm areas, algae may be flagged as oil |
+| 3 | Labels may be threshold-derived | Model may learn "dark = oil"; scores would then mean agreement with a rule |
+| 4 | Large "all dark water" tiles and some unlabelled slicks | Noisy metric on those tiles |
+| 5 | One seed per setting; 5 folds; no significance tests | Differences under ~0.015 IoU are not reliable |
+| 6 | Same dates occur in train and test | Slight optimism |
+| 7 | Validation fold is used to pick thresholds, weights, early stop | Mild optimism on test |
+| 8 | Band order is inferred (record says VV/VH, not which is band 1) | The `vvvh` result could be mislabelled |
+| 9 | ImageNet pre-training, not SAR | Likely leaves some accuracy unused |
+| 10 | "Bayelsa box" includes coastal water | Not proof for swamp/mangrove |
+| 11 | Pixel IoU says nothing about *detecting* a spill | Operational usefulness untested |
 
 ---
 
@@ -216,18 +213,9 @@ In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs
 
 ---
 
-## 11. Recommended next steps (in order)
-
-1. **Get negative evidence.** Cut Sentinel-1 tiles at the same locations on dates with no reported spill and run the trained models on them. Count false alarms per tile. This cannot be done from the cloud session used so far (no access to the Sentinel-1 archive, no credentials) and needs the NGA-Spill preprocessing to be matched (calibration, speckle filtering, terrain correction, clipping, projection, tiling), which is undocumented (limitation 1). Order of work: get the preprocessing description from the curator, then download from the Copernicus Data Space or ASF (free account), process, run. Meanwhile `rescore.py` gives a weak proxy on near-empty tiles (§8d), and the authors may already hold oil-free patches.
-2. **Contact the data curator** (Lukumon Lateef; ORCID 0000-0003-2383-5820, per the record). Not sent yet (no way to email at the moment); the questions are kept here so they can be sent later: how were masks made, how were images calibrated/cropped, band order, is the code repository available, are there oil-free patches. Also mention the work, since the dataset is CC BY and the team may want to collaborate or review.
-3. **Audit labels.** Start with the 21 pairs carrying two or more flags in `results/label_audit_candidates.csv`, then the rest of the flagged list; check against NOSDRA reports or optical imagery. This needs a person looking at images, so it is not done yet. Decide whether to relabel or drop.
-4. **Multi-seed** the final configuration (SegFormer, fusion) to put error bars on the headline.
-5. **Detection-level metric**: fraction of slicks (connected components) found, and false components per tile.
-6. Only then consider SAR/marine pretraining.
-
 ---
 
-## 12. Experiment register
+## 11. Experiment register
 
 | Version | Date | What | Status |
 |---|---|---|---|
@@ -236,28 +224,18 @@ In total 106 pairs are flagged and 21 carry two or more flags; the flagged pairs
 | A | 2026-12-03 | hold-outs bay and time, 3 models | done, 7.2 |
 | B | 2026-12-03/04 | SegFormer: cap50, vvvh, scratch × 5 folds | done, 7.3 |
 
-Code for each run is tagged in git (`kaggle-baseline`, `kaggle-A-holdouts`, `kaggle-B-ablations`; see README). From the next run, `done.json` also stores a fingerprint of `nga_train.py` and the library versions.
+Code for each run is tagged in git (`kaggle-baseline`, `kaggle-A-holdouts`, `kaggle-B-ablations`; see README). Library versions were not recorded for these runs.
 
 Raw Kaggle logs: `results/raw_logs/`. Files pulled from Kaggle: `results/pulled/`. Tidy tables: `results/*.csv`, rebuilt by `pull_results.py` (or by the notebook).
-
-### Reproduce
-```
-uv run --with kaggle --with pandas python pull_results.py <owner>/<notebook-slug>   # fetch new results
-uv run --with jupyter --with pandas --with matplotlib --with numpy jupyter lab      # open analysis_notebook.ipynb
-python make_folds.py ; python prep_cache.py            # once, locally
-# Kaggle: kaggle_runbook.ipynb (training), then analysis_notebook.ipynb (tables and charts)
-python nga_train.py all --exps fold0,fold1,fold2,fold3,fold4   # baseline, all 3 models
-```
-Library versions matter because Kaggle updates its software image over time, so the same code can behave slightly differently later. The runs above did not record them (unknown, cannot be recovered). From the next run on, `nga_train.py` prints them and saves them in each run's `done.json` (`env`: Python, torch, CUDA, GPU, segmentation_models_pytorch, transformers, timm, numpy, pandas). Nothing needs pasting by hand.
 
 
 ---
 
-## 13. Chart guide: what each chart shows and how to judge it
+## 12. Chart guide: what each chart shows and how to judge it
 
 The notebook draws these. "Good / worrying" rows are my rules of thumb for this project, not published benchmarks. Judge changes against the fold-to-fold spread (SD ≈ 0.013–0.018 pooled IoU): a difference smaller than that is noise.
 
-### Results charts (need only the tables)
+### Results charts
 
 **01 Dataset overview** (4 panels). *Map*: where tiles are; dot size = number of dates; the box marks Bayelsa. *Oil share per tile*: histogram on a log axis with 30% and 50% lines. *Tiles vs oil pixels*: for each oil-share band, the share of tiles and the share of all oil pixels. *Pairs per month*: when images were taken.
 Reads as: most tiles hold little oil, but the few mostly-oil tiles carry a large slice of the oil pixels (tiles above 30% oil are about 6% of tiles but 36.5% of oil pixels), and Nov–Dec 2016 holds 34% of all pairs. Worrying if: one place or month dominates (the time hold-out then says little).
@@ -278,7 +256,7 @@ Reads as: most tiles hold little oil, but the few mostly-oil tiles carry a large
 
 **09 Ablations.** SegFormer under four settings, each dot a test fold. Good: dots overlapping the baseline means "no effect". Only "no ImageNet weights" is clearly lower. A real improvement would need the whole cloud above the baseline cloud, in most folds.
 
-### Prediction charts (need the saved predictions, see §14)
+### Prediction charts
 
 **P1 Gallery.** Worst, median and best tiles (among tiles with ≥0.5% oil). Columns: radar image, label outline (orange), prediction outline (aqua), error map: grey = correct, orange = false alarm, blue = missed oil. This is the chart for *looking*: do the "worst" tiles fail because the model is wrong, or because the label is (unlabelled slick, label covering plain dark water)? If the worst cases are mostly label problems, the real accuracy is higher than the IoU says.
 
@@ -296,16 +274,3 @@ Reads as: most tiles hold little oil, but the few mostly-oil tiles carry a large
 | Precision and recall | both ≥ 0.9, within ~0.05 of each other | one high, one low: set threshold or class balance |
 | Fold spread (SD) | ≤ 0.02 | > 0.03: unstable across places |
 | Fusion vs best single | positive in most experiments | negative in most: not worth the extra cost |
-
----
-
-## 14. Getting the prediction charts
-
-The prediction charts need two things that the normal pull does not fetch.
-
-1. **Saved predictions from Kaggle.** Every run already writes `test_probs.npy` and `test_idx.npy` into `runs/<exp>_<model>_<input>/`. Fetch them with
-   `uv run --with kaggle --with pandas python pull_results.py <owner>/<slug> --version N --predictions`.
-   They are stored in `results/pulled_heavy/` (about 30–60 MB per model, not in git). Choose a notebook version that has all three models for the experiment you want: Version A holds `bay` and `time` for the three models. The baseline five folds live in the earlier session's version. Version B has SegFormer only, and its settings are named `cap50`, `vvvh`, `scratch`, so it gives no fused `vv3` charts.
-2. **The data cache** made by `prep_cache.py` (`nga_images.npy`, `nga_masks.npy`, `nga_meta.csv`, `nga_stats.json`). It stays on your machine; set `CACHE_DIR` in the last notebook cell if it is not found automatically.
-
-Then run the last notebook cell: it draws P1–P4 for every experiment found. It was tested on synthetic data only; on real data please look at P1 first.

@@ -135,7 +135,9 @@ Outputs per run in `runs/<exp>_<model>_<input><tag>/`: `best.pt`, `log.csv`, `va
 
 
 ## Research notes
-- [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md): data, method, results, limitations, next steps
+- [docs/RESEARCH_LOG.md](docs/RESEARCH_LOG.md): data, method, results, findings, limitations, decisions (reporting only)
+- [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md): how run environments are recorded
+- [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md): working list, kept apart from the log
 - [docs/GLOSSARY.md](docs/GLOSSARY.md): every term explained
 - `analysis_notebook.ipynb`: rebuilds the tables and draws all charts at runtime (no images are stored in the repo)
 
@@ -146,7 +148,7 @@ uv run --with kaggle --with pandas python pull_results.py <owner>/<notebook-slug
 Fetches only the small result files into `results/pulled/` and rebuilds `results/*.csv`. Needs a Kaggle API token (`~/.kaggle/kaggle.json`). `--from-dir` works with a folder downloaded by hand.
 
 ## Data source
-NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when using results. Details and open questions: docs/RESEARCH_LOG.md section 3.4.
+NGA-Spill, Zenodo DOI 10.5281/zenodo.20111599, CC BY 4.0. Cite the record when using results. Details: docs/RESEARCH_LOG.md section 3.4.
 
 ## Label audit and robustness
 - `python analysis/audit_candidates.py nga_folds.csv` -> `results/label_audit_candidates.csv` (pairs whose labels deserve a look)

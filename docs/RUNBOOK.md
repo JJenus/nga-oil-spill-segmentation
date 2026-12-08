@@ -15,8 +15,6 @@ Each step says **What** is done, **Why**, the **Command**, and what to **Expect*
 
 ## 1. Environment and versions
 
-Library versions change results slightly and can break code, so they are recorded and pinned where possible.
-
 ### 1.1 Local tools (tested)
 Everything in `requirements-local.txt` was exercised by the scripts in this project.
 
@@ -33,26 +31,11 @@ Everything in `requirements-local.txt` was exercised by the scripts in this proj
 Use it as `uv run --with-requirements requirements-local.txt <command>`.
 
 ### 1.2 Training environment (Kaggle)
-Training code was only smoke-tested on CPU here, with these versions: **torch 2.15.0, segmentation-models-pytorch 0.6.0, transformers 5.25.1, timm 1.0.31, huggingface-hub 2.5.0** (Python 3.13).
+The baseline, Version A and Version B ran on Kaggle's GPU image. torch and transformers came preinstalled; the notebook installed `segmentation-models-pytorch` unpinned. **Their library versions were not recorded.**
 
-**The Kaggle versions behind the baseline, Version A and Version B were not recorded and cannot be recovered.** Kaggle supplies torch and transformers; the notebook installs `segmentation-models-pytorch` unpinned (whatever was newest that day).
+The versions the training code was smoke-tested with (CPU, not Kaggle): torch 2.15.0, segmentation-models-pytorch 0.6.0, transformers 5.25.1, timm 1.0.31, huggingface-hub 2.5.0 (Python 3.13).
 
-From now on they are recorded in two places, with no action from you:
-1. The first cells of the notebook print Python, GPU, driver and library versions (`!python --version`, `nvidia-smi`, `pip list`).
-2. Every run's `done.json` contains `env` (Python, torch, CUDA, GPU name, segmentation_models_pytorch, transformers, timm, numpy, pandas) and `env.nga_train_blob_sha1` (a fingerprint of the exact `nga_train.py`).
-
-After the first run with the new script, read them back and copy them into this table:
-```bash
-python3 -c "import json,glob;f=sorted(glob.glob('results/pulled/*/*/done.json'))[-1];print(f);print(json.load(open(f)).get('env'))"
-```
-| Item | Value (fill in after the next run) |
-|---|---|
-| Python / CUDA / GPU | |
-| torch | |
-| segmentation_models_pytorch | |
-| transformers / timm | |
-
-When you have those numbers, pin them: change the first notebook line to `!pip install -q "segmentation-models-pytorch==<version>"`. Kaggle's own preinstalled packages change when Kaggle updates its image, so keep the printed list with each result.
+Environment recording is described separately in [ENVIRONMENT.md](ENVIRONMENT.md).
 
 ### 1.3 Pretrained weights
 Downloaded at run time (Internet must be on): ResNet-34 ImageNet weights for U-Net and DeepLabV3+, and `nvidia/mit-b1` from Hugging Face for SegFormer. The "unauthenticated requests" warning and the "MISSING decode_head…" load report are expected.
@@ -265,7 +248,7 @@ git commit -m "Results: Kaggle v<N> (<what it tested>)"
 git tag -a kaggle-v<N>-<what> -m "Kaggle v<N>: <what>, code as run"      # tag the code that ran
 git push origin main --tags
 ```
-Then add a row to the experiment register in `docs/RESEARCH_LOG.md` §12 (date, what, version number, tag) and copy the environment values into section 1.2 of this file the first time.
+Then add a row to the experiment register in `docs/RESEARCH_LOG.md` §11 (date, what, version number, tag).
 
 
 Tags so far: `kaggle-baseline` → 9929bd3 (earlier notebook), `kaggle-A-holdouts` = Kaggle version 2 and `kaggle-B-ablations` = Kaggle version 3, both → 0b1e519 (see README for how they were derived).
@@ -312,6 +295,5 @@ Tags so far: `kaggle-baseline` → 9929bd3 (earlier notebook), `kaggle-A-holdout
 **After a run**
 - [ ] version status **Complete**; `pull_results.py … --version N` done
 - [ ] analysis notebook: Run All, charts checked for sense
-- [ ] environment values copied into section 1.2 (first time)
-- [ ] results committed, tagged and pushed; log §12 updated
+- [ ] results committed, tagged and pushed; log §11 updated
 - [ ] findings and limits written in `docs/RESEARCH_LOG.md`
