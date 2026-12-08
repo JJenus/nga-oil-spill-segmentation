@@ -233,7 +233,7 @@ Run the whole notebook (**Run All**), not single cells: later cells depend on ea
 4. draws the prediction charts P1–P4 if predictions were pulled **and** the cache is found. If it prints `skipped. cache found: None`, set `CACHE_DIR = Path('/path/to/cache')` at the top of that cell and run it again;
 5. runs the label audit (`results/label_audit_candidates.csv`) and the re-scoring (`results/rescore_<exp>.csv`).
 
-To keep the charts: **File → Save and Export Notebook As → HTML** (images are embedded), or right-click a chart → Save Image. How to read each chart: `docs/RESEARCH_LOG.md` §13.
+To keep the charts: **File → Save and Export Notebook As → HTML** (images are embedded), or right-click a chart → Save Image. How to read each chart: `docs/RESEARCH_LOG.md` §12.
 
 ---
 
